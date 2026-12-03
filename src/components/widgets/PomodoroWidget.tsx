@@ -73,6 +73,9 @@ function PomodoroRenderer({ widget }: { widget: PomodoroWidgetType }) {
   // accurate even if the interval is throttled while the widget is occluded.
   const endRef = useRef<number | null>(null)
 
+  // Prevent repeated phase transitions before local state updates are committed.
+  const transitioningRef = useRef(false)
+
   // Keep `remaining` in sync if the user edits durations while paused.
   const pausedRef = useRef(running)
   pausedRef.current = running
@@ -109,7 +112,14 @@ function PomodoroRenderer({ widget }: { widget: PomodoroWidgetType }) {
 
   // Phase transitions when remaining hits zero.
   useEffect(() => {
-    if (remaining > 0) return
+    if (remaining > 0) {
+      transitioningRef.current = false
+      return
+    }
+
+    if (transitioningRef.current) return
+
+    transitioningRef.current = true
     if (phase === 'focus') {
       const nextCycle = cycleIndex + 1
       setCycleIndex(nextCycle)
