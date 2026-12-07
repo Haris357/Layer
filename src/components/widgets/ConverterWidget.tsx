@@ -70,6 +70,27 @@ function convert(
   return (value * f) / t
 }
 
+// Same ECB reference rates and JSON shape; the second host is only asked
+// when the first one fails, so the widget doesn't stay at 0 during an outage.
+const RATE_URLS = [
+  'https://api.frankfurter.app/latest?from=',
+  'https://allratestoday.com/api/compat/frankfurter/latest?from=',
+]
+
+async function loadRates(from: string): Promise<Record<string, number> | null> {
+  for (const base of RATE_URLS) {
+    try {
+      const r = await fetch(base + encodeURIComponent(from), { signal: AbortSignal.timeout(10000) })
+      if (!r.ok) continue
+      const j = await r.json()
+      if (j && j.rates) return j.rates
+    } catch {
+      // try the next host
+    }
+  }
+  return null
+}
+
 function ConverterRenderer({ widget }: { widget: ConverterWidgetType }) {
   const { t } = useTranslation()
   const updateWidget = useCanvasStore((s) => s.updateWidget)
@@ -79,10 +100,9 @@ function ConverterRenderer({ widget }: { widget: ConverterWidgetType }) {
   useEffect(() => {
     if (widget.category !== 'currency') return
     let cancelled = false
-    fetch(`https://api.frankfurter.app/latest?from=${widget.from}`)
-      .then((r) => r.json())
-      .then((j) => {
-        if (!cancelled && j && j.rates) setRates(j.rates)
+    loadRates(widget.from)
+      .then((r) => {
+        if (!cancelled && r) setRates(r)
       })
       .catch(() => {})
     return () => {
