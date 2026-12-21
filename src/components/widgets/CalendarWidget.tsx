@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
+import { MonitorLayer } from '../MonitorLayer'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronLeft,
@@ -352,10 +353,11 @@ function DayPopover({
   return createPortal(
     <div
       data-hit
-      className="fixed inset-0 z-[10000] flex items-center justify-center"
+      className="fixed inset-0 z-[10000]"
       style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(6px)' }}
       onMouseDown={onClose}
     >
+      <MonitorLayer at={lastPoint}>
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -434,6 +436,7 @@ function DayPopover({
           {t('calendar.popover.newEvent')}
         </button>
       </motion.div>
+    </MonitorLayer>
     </div>,
     document.body,
   )
@@ -490,10 +493,11 @@ function EventEditor({
     return createPortal(
       <div
         data-hit
-        className="fixed inset-0 z-[10001] flex items-center justify-center"
+        className="fixed inset-0 z-[10001]"
         style={{ background: 'rgba(0,0,0,0.45)' }}
         onMouseDown={onClose}
       >
+        <MonitorLayer at={lastPoint}>
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -528,6 +532,7 @@ function EventEditor({
             {t('calendar.editor.readOnly')}
           </div>
         </motion.div>
+      </MonitorLayer>
       </div>,
       document.body,
     )
@@ -560,10 +565,11 @@ function EventEditor({
   return createPortal(
     <div
       data-hit
-      className="fixed inset-0 z-[10001] flex items-center justify-center"
+      className="fixed inset-0 z-[10001]"
       style={{ background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(8px)' }}
       onMouseDown={onClose}
     >
+      <MonitorLayer at={lastPoint}>
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -703,6 +709,7 @@ function EventEditor({
           )}
         </div>
       </motion.div>
+    </MonitorLayer>
     </div>,
     document.body,
   )
@@ -733,6 +740,11 @@ function YearLine() {
     </div>
   )
 }
+
+// Where the Calendar was last clicked: its pop-ups open centred on that
+// monitor (GitHub #6: they were centred on the whole multi-monitor window,
+// straddling the gap between screens).
+let lastPoint: { x: number; y: number } | null = null
 
 function CalendarRenderer({ widget }: { widget: CalendarWidgetType }) {
   const { t } = useTranslation()
@@ -790,7 +802,10 @@ function CalendarRenderer({ widget }: { widget: CalendarWidgetType }) {
   }
 
   return (
-    <div className="glass flex h-full w-full flex-col overflow-hidden rounded-[12px] border border-[var(--border)] p-3">
+    <div
+      className="glass flex h-full w-full flex-col overflow-hidden rounded-[12px] border border-[var(--border)] p-3"
+      onPointerDownCapture={(e) => (lastPoint = { x: e.clientX, y: e.clientY })}
+    >
       <div className="mb-2 flex items-center justify-between gap-1">
         <Tooltip label={t('calendar.nav.previous')} side="bottom">
           <button

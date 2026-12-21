@@ -12,7 +12,6 @@ import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion'
 import { listen } from '@tauri-apps/api/event'
 import {
   Layers,
-  Settings as SettingsIcon,
   LayoutTemplate,
   PanelTopClose,
   PanelTopOpen,
@@ -38,7 +37,6 @@ import { getUpdate } from '../lib/updater'
 import { widgetList, widgetRegistry, type WidgetDefinition } from '../lib/widgetRegistry'
 import type { WidgetType } from '../types/widget'
 import { cn } from '../lib/utils'
-import { SettingsModal } from './SettingsModal'
 import { SpacesModal } from './SpacesModal'
 import { NotificationsPanel } from './NotificationsPanel'
 import { LayerHub, type HubView } from './LayerHub'
@@ -444,11 +442,12 @@ export function TopIsland() {
   const [styleMenu, setStyleMenu] = useState<string | null>(null)
   // Reset-this-space needs a confirming second click.
   const [confirmReset, setConfirmReset] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
   const [showSpaces, setShowSpaces] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
   // The Layer Hub: the bar pulled down into a sheet with every widget.
   const [showHub, setShowHub] = useState(false)
+  // Built but not shown: pre-built on a pill press (see prewarmed below).
+  const [hubWarm, setHubWarm] = useState(false)
   // True from closing until the sheet has fully retracted: the bar stays out
   // (and square-cornered) so the sheet slides back into it, not into air.
   const [hubLeaving, setHubLeaving] = useState(false)
@@ -490,6 +489,10 @@ export function TopIsland() {
   const pillY = useMotionValue(0) // rubber-band offset of the bar
   const pull = useRef<{ y: number; lastY: number; lastT: number; v: number; dragging: boolean; hub: boolean } | null>(null)
   const swallowClick = useRef(false)
+  // The hub is built the moment the pill is pressed (hidden, reveal = 0), so
+  // nothing heavy mounts mid-drag: that mount was the stutter when a pull
+  // crossed into the hub. A press that never becomes a pull drops it again.
+  const prewarmed = useRef(false)
   const onPillDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return
     // A fresh press: forget any click-swallow left over from an earlier pull
@@ -497,6 +500,16 @@ export function TopIsland() {
     swallowClick.current = false
     e.currentTarget.setPointerCapture(e.pointerId)
     pull.current = { y: e.clientY, lastY: e.clientY, lastT: performance.now(), v: 0, dragging: false, hub: showHub }
+    if (!showHub) {
+      prewarmed.current = true
+      hubReveal.set(0)
+      setHubWarm(true)
+    }
+  }
+  const dropPrewarm = () => {
+    if (!prewarmed.current) return
+    prewarmed.current = false
+    setHubWarm(false)
   }
   const onPillMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const p = pull.current
@@ -524,6 +537,8 @@ export function TopIsland() {
     }
     if (!p.hub) {
       p.hub = true
+      prewarmed.current = false // it's the real hub now: showHub keeps it mounted
+      setHubWarm(false)
       animate(pillY, 0, { type: 'spring', stiffness: 500, damping: 36 })
       setHubLeaving(false)
       setShowHub(true)
@@ -535,6 +550,7 @@ export function TopIsland() {
     pull.current = null
     if (!p) return
     e.currentTarget.releasePointerCapture?.(e.pointerId)
+    if (!p.hub) dropPrewarm()
     if (!p.dragging) return
     setForceInteractive(false).catch(() => {})
     document.body.style.cursor = ''
@@ -570,7 +586,11 @@ export function TopIsland() {
     const unNot = listen('open-notifications', () =>
       setShowNotifications(true),
     )
-    const unSet = listen('open-settings', () => setShowSettings(true))
+    // Settings lives in the Layer Hub now: open it on that page.
+    const unSet = listen('open-settings', () => {
+      setHubView('settings')
+      openHub()
+    })
     const unLock = listen('toggle-lock-all', () => {
       // Read the latest canvas state directly so this listener doesn't
       // need to be torn down + rebuilt every time widgets change.
@@ -621,7 +641,6 @@ export function TopIsland() {
   const down =
     hovered ||
     open ||
-    showSettings ||
     showSpaces ||
     showNotifications ||
     showHub ||
@@ -937,14 +956,6 @@ export function TopIsland() {
                           )}
                         </span>
                       </ToolButton>
-                      <ToolButton
-                        index={widgetList.length + 5}
-                        label={t('toolbar.settings')}
-                        tour="settings"
-                        onClick={() => setShowSettings(true)}
-                      >
-                        <SettingsIcon size={18} strokeWidth={1.5} />
-                      </ToolButton>
                       </div>
                     {/* While the hub is open the slot those buttons leave becomes its
                         header: "Layer Hub › <view>", crossfading as you switch. */}
@@ -956,12 +967,10 @@ export function TopIsland() {
                       }}
                       aria-hidden={!showHub || undefined}
                     >
-                      <span className="font-semibold text-[var(--text-primary)]">{t('hub.title')}</span>
-                      <ChevronRight size={12} className="text-[var(--text-tertiary)]" />
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span
                           key={hubView}
-                          className="text-[var(--text-secondary)]"
+                          className="font-semibold text-[var(--text-primary)]"
                           initial={{ opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -6 }}
@@ -969,11 +978,7 @@ export function TopIsland() {
                         >
                           {hubView === 'widgets'
                             ? t('hub.widgets')
-                            : hubView === 'spaces'
-                              ? t('toolbar.spaces')
-                              : hubView === 'notifications'
-                                ? t('toolbar.notifications')
-                                : t('toolbar.settings')}
+                            : t('toolbar.settings')}
                         </motion.span>
                       </AnimatePresence>
                     </div>
@@ -999,7 +1004,7 @@ export function TopIsland() {
       </div>
 
       {/* Mounted while out or retracting; all its motion comes from hubReveal. */}
-      {showHub && (
+      {(showHub || hubWarm) && (
           <LayerHub
             key="hub"
             view={hubView}
@@ -1018,12 +1023,6 @@ export function TopIsland() {
             }}
           />
         )}
-
-      <AnimatePresence>
-        {showSettings && (
-          <SettingsModal onClose={() => setShowSettings(false)} />
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {showNotifications && (

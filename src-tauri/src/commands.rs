@@ -126,6 +126,41 @@ pub fn exit_screensaver() {
     crate::window::instant_exit();
 }
 
+// The current wallpaper, decoded. Windows often keeps it as
+// %APPDATA%/Microsoft/Windows/Themes/TranscodedWallpaper, a file with no
+// extension, so the format is read from the file's bytes, not its name; and
+// if the configured path can't be read we fall back to that copy.
+#[cfg(target_os = "windows")]
+fn open_wallpaper() -> Result<image::DynamicImage, String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SystemParametersInfoW, SPI_GETDESKWALLPAPER};
+    let mut buf = [0u16; 520];
+    let ok = unsafe {
+        SystemParametersInfoW(SPI_GETDESKWALLPAPER, buf.len() as u32, buf.as_mut_ptr() as *mut std::ffi::c_void, 0)
+    };
+    let mut paths: Vec<std::path::PathBuf> = Vec::new();
+    if ok != 0 {
+        let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        let p = String::from_utf16_lossy(&buf[..end]);
+        if !p.is_empty() {
+            paths.push(p.into());
+        }
+    }
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        paths.push(std::path::Path::new(&appdata).join("Microsoft").join("Windows").join("Themes").join("TranscodedWallpaper"));
+    }
+    let mut last = String::from("no wallpaper");
+    for p in paths {
+        match image::ImageReader::open(&p).and_then(|r| r.with_guessed_format()) {
+            Ok(r) => match r.decode() {
+                Ok(img) => return Ok(img),
+                Err(e) => last = e.to_string(),
+            },
+            Err(e) => last = e.to_string(),
+        }
+    }
+    Err(last)
+}
+
 // Returns the desktop's dominant accent colour as a #rrggbb hex string,
 // sampled from the current wallpaper (saturation-weighted so the accent is
 // vibrant rather than a muddy average).
@@ -136,28 +171,7 @@ pub async fn get_wallpaper_accent() -> Result<String, String> {
         // Decode + sample on a blocking thread so the (potentially large)
         // wallpaper image never freezes the UI.
         tauri::async_runtime::spawn_blocking(|| -> Result<String, String> {
-            use windows_sys::Win32::UI::WindowsAndMessaging::{
-                SystemParametersInfoW, SPI_GETDESKWALLPAPER,
-            };
-            let mut buf = [0u16; 520];
-            let ok = unsafe {
-                SystemParametersInfoW(
-                    SPI_GETDESKWALLPAPER,
-                    buf.len() as u32,
-                    buf.as_mut_ptr() as *mut std::ffi::c_void,
-                    0,
-                )
-            };
-            if ok == 0 {
-                return Err("no wallpaper".into());
-            }
-            let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
-            let path = String::from_utf16_lossy(&buf[..end]);
-            if path.is_empty() {
-                return Err("empty wallpaper path".into());
-            }
-
-            let img = image::open(&path).map_err(|e| e.to_string())?;
+            let img = open_wallpaper()?;
             let small = img
                 .resize(48, 48, image::imageops::FilterType::Triangle)
                 .to_rgb8();
@@ -182,6 +196,37 @@ pub async fn get_wallpaper_accent() -> Result<String, String> {
             let g = (wg / wsum).round() as u32;
             let b = (wb / wsum).round() as u32;
             Ok(format!("#{:02x}{:02x}{:02x}", r, g, b))
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Err("unsupported".into())
+    }
+}
+
+// A small, heavily blurred copy of the wallpaper as a JPEG data URL, for the
+// Liquid Glass style. Layer's window is transparent, so a real backdrop blur
+// has nothing to sample; panels paint this behind themselves instead, lined up
+// with the desktop. Decoded and blurred off the UI thread.
+#[tauri::command]
+pub async fn get_wallpaper_blur() -> Result<String, String> {
+    #[cfg(target_os = "windows")]
+    {
+        tauri::async_runtime::spawn_blocking(|| -> Result<String, String> {
+            use base64::Engine;
+            let img = open_wallpaper()?;
+            // Small is fine: the blur hides the resolution, and it keeps the
+            // decode, the blur and the page's memory cheap.
+            let small = img.resize(480, 480, image::imageops::FilterType::Triangle);
+            let blurred = image::imageops::blur(&small.to_rgb8(), 10.0);
+            let mut out = std::io::Cursor::new(Vec::new());
+            image::DynamicImage::ImageRgb8(blurred)
+                .write_to(&mut out, image::ImageFormat::Jpeg)
+                .map_err(|e| e.to_string())?;
+            let b64 = base64::engine::general_purpose::STANDARD.encode(out.into_inner());
+            Ok(format!("data:image/jpeg;base64,{b64}"))
         })
         .await
         .map_err(|e| e.to_string())?
@@ -293,6 +338,12 @@ pub fn get_screensaver_theme() -> String {
 #[tauri::command]
 pub fn set_hotcorner(enabled: bool) {
     crate::window::set_hotcorner(enabled);
+}
+
+// Settings: Peek as hold (false) or toggle (true).
+#[tauri::command]
+pub fn set_peek_toggle(enabled: bool) {
+    crate::window::set_peek_toggle(enabled);
 }
 
 #[tauri::command]
@@ -1856,4 +1907,26 @@ pub fn set_notch_hitbox(state: State<crate::notch::SharedNotchHit>, rect: [i32; 
 #[tauri::command]
 pub fn is_desktop_foreground() -> bool {
     crate::notch::is_desktop_foreground()
+}
+
+// Translucent taskbar (via TranslucentTB, see taskbar.rs). All off the UI thread.
+#[tauri::command]
+pub async fn taskbar_status() -> Result<crate::taskbar::Status, String> {
+    tauri::async_runtime::spawn_blocking(crate::taskbar::status)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn taskbar_install() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| crate::winget::install(crate::taskbar::WINGET_ID))
+        .await
+        .map_err(|_| crate::winget::ERR_FAILED.to_string())?
+}
+
+#[tauri::command]
+pub async fn taskbar_apply(mode: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || crate::taskbar::apply(&mode))
+        .await
+        .map_err(|e| e.to_string())?
 }

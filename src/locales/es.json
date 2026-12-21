@@ -76,7 +76,9 @@
       "notch": "Notch",
       "sync": "Sincronización",
       "shortcuts": "Atajos",
-      "about": "Acerca de"
+      "about": "Acerca de",
+      "pointer": "Puntero del ratón",
+      "desktop": "Escritorio y widgets"
     },
     "general": {
       "snapToGrid": "Ajustar widgets a la cuadrícula",
@@ -157,6 +159,69 @@
       "openFolder": "Abrir carpeta",
       "exportFailed": "Error al exportar",
       "exportDialogTitle": "Exportar el lienzo como imagen"
+    },
+    "desc": {
+      "general": "Idioma y cómo se inicia Layer.",
+      "appearance": "Tema, color de acento y tamaño de la interfaz.",
+      "pointer": "Un cursor más limpio para Windows. Pasa el ratón sobre una opción para probarla.",
+      "desktop": "Cómo se ajustan los widgets, cómo funciona la barra y qué pantalla usa Layer.",
+      "screensaver": "Lo que muestran tus pantallas cuando te ausentas.",
+      "shortcuts": "Atajos de teclado para las acciones principales.",
+      "about": "Versión, actualizaciones y contacto."
+    },
+    "groups": {
+      "startup": "Inicio",
+      "layout": "Diseño",
+      "toolbar": "Barra",
+      "displays": "Pantallas",
+      "danger": "Zona de peligro",
+      "behaviour": "Comportamiento",
+      "updates": "Actualizaciones",
+      "links": "Enlaces",
+      "taskbar": "Barra de tareas"
+    },
+    "hints": {
+      "startup": "Abre Layer automáticamente al iniciar sesión en Windows.",
+      "theme": "Claro, oscuro o como Windows.",
+      "wallpaper": "Toma el color de acento de tu fondo de pantalla.",
+      "snap": "Los widgets se alinean al moverlos o redimensionarlos.",
+      "nub": "Una pequeña pestaña arriba de la pantalla que abre la barra.",
+      "hotCorner": "Lleva el ratón a la esquina superior izquierda para cambiar de espacio.",
+      "reset": "Quita todos los widgets de «{{name}}». No se puede deshacer."
+    },
+    "skins": {
+      "title": "Estilo",
+      "classic": {
+        "name": "Clásico",
+        "desc": "El aspecto original de Layer"
+      },
+      "glass": {
+        "name": "Liquid Glass",
+        "desc": "Cristal esmerilado"
+      }
+    },
+    "peek": {
+      "label": "Peek",
+      "hold": "Mantener",
+      "toggle": "Alternar",
+      "holdHint": "Mantén las teclas para poner Layer sobre tus apps; suéltalas para devolverlo.",
+      "toggleHint": "Pulsa una vez para dejar Layer sobre todas las apps y otra vez para devolverlo al escritorio.",
+      "pinned": "Layer está fijado sobre tus apps",
+      "unpinned": "Layer ha vuelto al escritorio"
+    },
+    "taskbar": {
+      "label": "Barra de tareas translúcida",
+      "hint": "Hace transparente la barra de tareas de Windows. Se aplica al instante.",
+      "needs": "Necesita TranslucentTB, una herramienta gratuita y de código abierto. Layer puede instalarla por ti.",
+      "install": "Instalar TranslucentTB",
+      "installing": "Instalando…",
+      "installFailed": "No se pudo instalar TranslucentTB. Revisa winget o instálalo desde Microsoft Store.",
+      "failed": "No se pudo cambiar la barra de tareas. ¿Está abierto TranslucentTB?",
+      "off": "No",
+      "clear": "Clara",
+      "blur": "Desenfoque",
+      "acrylic": "Acrílico",
+      "credit": "El efecto de la barra lo hace"
     }
   },
   "note": {
@@ -684,7 +749,50 @@
       "again": "¡Otra vez! ¡Otra vez!",
       "wee": "¡Yujuuu!",
       "ouch": "¡Ay!",
-      "held": "¡Oye, bájame!"
+      "held": "¡Oye, bájame!",
+      "vibe": "¡qué temazo! 🎶",
+      "musicStop": "¿eh? ¿y la música?",
+      "cold": "brrr, {{temp}}° ahí fuera 🧣",
+      "snow": "¡nieve! ❄️",
+      "rain": "menos mal que traje paraguas ☔",
+      "storm": "¡ay! ⛈️",
+      "hot": "hoy hace calor 😎",
+      "windy": "¡uf, cuánto viento! 🌬️",
+      "cpuHot": "uf… CPU al {{n}}% 🥵",
+      "gpuHot": "GPU a {{n}}°C, podría freír un huevo 🍳",
+      "memFull": "qué… apretado… RAM al {{n}}% 😵",
+      "diskFull": "almacenamiento al {{n}}% 📦 ¿limpiamos?",
+      "batteryLow": "batería al {{n}}%… dame de comer 🔌",
+      "plugged": "¡ah, energía! ⚡",
+      "taskDone": "¡bien hecho! ✅",
+      "allDone": "¡todo listo! estás que te sales, {{name}} 🏆",
+      "countdownDone": "¡ya llegó! 🎉 {{label}}",
+      "eventSoon": "{{title}} en 10 minutos 👀",
+      "focus": "modo concentración. Me callo 🤫",
+      "breakTime": "¡descanso, {{name}}! estírate conmigo ☕",
+      "hour": "son las {{h}} ⏰",
+      "lateNight": "es tarde, {{name}}… ¿a dormir? 😴",
+      "petted": "jeje, me haces cosquillas 💗",
+      "friend": "¡hola, {{name}}! 👋",
+      "newYear": "¡feliz año nuevo, {{name}}! 🎆",
+      "christmas": "¡feliz Navidad, {{name}}! 🎄",
+      "dizzy": "uf… todo da vueltas 😵‍💫",
+      "loud": "¡qué fuerte! 🔊",
+      "mute": "shh… 🤫",
+      "lightMode": "¡ay, cuánta luz! 😎",
+      "darkMode": "ahh, qué acogedor 🌙",
+      "camera": "¡hola, cámara! 👋",
+      "newWidget": "¡uy, algo nuevo! ✨",
+      "whoa": "¡uy!",
+      "achoo": "¡achís! 🤧",
+      "hic": "¡hip!",
+      "bored": "me aburro… ¿juegas conmigo, {{name}}? 🥱",
+      "birthday": "¡feliz cumpleaños, {{name}}! 🎂",
+      "valentine": "feliz San Valentín, {{name}} 💗",
+      "halloween": "¡feliz Halloween! 🎃",
+      "weekend": "¡ya es fin de semana! 🎉",
+      "monday": "lunes otra vez… ☕",
+      "newDay": "un día nuevecito ✨"
     },
     "settings": {
       "name": "Nombre del guijarro",
@@ -695,7 +803,53 @@
       "age_other": "Juntos {{count}} días",
       "bedtime": "Aprendió tu hora de descanso: ~{{h}}",
       "learning": "Aún aprendiendo tu rutina…",
-      "glow": "Brillo"
+      "glow": "Brillo",
+      "gear": "Ropa y accesorios",
+      "aware": "Reacciona a tu PC",
+      "birthday": "Cumpleaños"
+    },
+    "try": {
+      "outfits": "Probar un atuendo",
+      "moments": "Probar un momento",
+      "music": "Disfrutando la música",
+      "cold": "Día frío",
+      "snow": "Nieve",
+      "rain": "Lluvia",
+      "hot": "Día caluroso",
+      "windy": "Viento",
+      "focus": "Sesión de concentración",
+      "glasses": "Leyendo",
+      "coffee": "Café",
+      "magnifier": "Buscando",
+      "crayon": "Dibujando",
+      "nightcap": "Noche",
+      "santa": "Gorro de Papá Noel",
+      "party": "Gorro de fiesta",
+      "pumpkin": "Halloween",
+      "gpu": "GPU caliente",
+      "confetti": "Tarea hecha",
+      "trophy": "Todo listo",
+      "pet": "Caricias",
+      "dizzy": "Mareo",
+      "spin": "Canción nueva",
+      "tint": "Color copiado",
+      "sneeze": "Estornudo",
+      "hiccup": "Hipo",
+      "lightning": "Rayo",
+      "snowflake": "Atrapar un copo",
+      "splash": "Chapoteo",
+      "loud": "Demasiado alto",
+      "bolt": "Enchufado",
+      "egg": "Huevo en la GPU",
+      "boxes": "Almacenamiento lleno",
+      "paper": "Texto copiado",
+      "camera": "Imagen copiada",
+      "wave": "Saludar",
+      "bang": "Notificación",
+      "cake": "Cumpleaños",
+      "loveRain": "San Valentín",
+      "sparkles": "Destellos",
+      "title": "Probar animaciones"
     }
   },
   "converter": {
@@ -937,7 +1091,7 @@
       },
       "settings": {
         "title": "Ajustes",
-        "body": "Temas, idioma, inicio, atajos y más. Puedes repetir este recorrido cuando quieras desde Ajustes → Acerca de."
+        "body": "Temas, idioma, inicio, atajos y más, todo en el Layer Hub. Puedes repetir este recorrido desde Ajustes → Acerca de."
       },
       "hotkey": {
         "title": "Una tecla y listo",
@@ -1125,7 +1279,8 @@
       "analog": "Analógico",
       "digital": "Digital",
       "display": "Pantalla",
-      "world": "Reloj mundial"
+      "world": "Reloj mundial",
+      "grid": "Reloj de relojes"
     },
     "calendar": {
       "calendar": "Calendario",
@@ -1313,6 +1468,56 @@
         "done": {
           "title": "¡Eso es 1.12.1!",
           "body": "Disfrútalo. Tienes estas notas en Ajustes → Acerca de."
+        }
+      }
+    },
+    "v113": {
+      "headline": "Liquid Glass, Pebbles más vivos y unos ajustes más claros",
+      "notes": {
+        "glass": "Liquid Glass: widgets de cristal esmerilado con tu fondo desenfocado detrás. Ajustes → Apariencia.",
+        "pebbles": "Los Pebbles reaccionan a tu música, el tiempo, la CPU, tus tareas y más, con nuevos atuendos y efectos.",
+        "settings": "Los ajustes ahora están en el Layer Hub, con secciones claras y un diseño más limpio.",
+        "clockgrid": "Reloj de relojes: un nuevo estilo de reloj hecho de 24 relojitos que giran hasta formar la hora.",
+        "taskbar": "Barra de tareas translúcida: Clara, Desenfoque o Acrílico, con TranslucentTB. Ajustes → Escritorio y widgets.",
+        "peek": "Peek ahora puede alternarse: pulsa Ctrl+Mayús+` una vez para dejar Layer sobre tus apps.",
+        "fixes": "Correcciones: bucle del Pomodoro, ventanas del Calendario con varios monitores, color de acento con fondos en presentación, caídas del Conversor y sin barras de desplazamiento."
+      },
+      "tour": {
+        "intro": {
+          "title": "Te damos la bienvenida a Layer 1.13",
+          "body": "Un vistazo rápido a las novedades. Menos de un minuto."
+        },
+        "glass": {
+          "title": "Liquid Glass",
+          "body": "Actívalo en Ajustes → Apariencia. Tus widgets se vuelven cristal esmerilado sobre tu fondo."
+        },
+        "pebbles": {
+          "title": "Los Pebbles cobran vida",
+          "body": "Tu Pebble reacciona a la música, el tiempo, tu PC y tu día, con atuendos a juego."
+        },
+        "settings": {
+          "title": "Ajustes, en el Hub",
+          "body": "Abre el Hub y elige Ajustes. Cada opción tiene ahora su propia sección."
+        },
+        "clockgrid": {
+          "title": "Reloj de relojes",
+          "body": "Añade un Reloj y elige «Reloj de relojes». Cada minuto las agujas bailan hasta la nueva hora."
+        },
+        "taskbar": {
+          "title": "Una barra de tareas transparente",
+          "body": "Ajustes → Escritorio y widgets → Barra de tareas. Elige Clara, Desenfoque o Acrílico."
+        },
+        "peek": {
+          "title": "Peek a tu manera",
+          "body": "Pon Peek en Alternar en Ajustes → Atajos para fijar Layer sobre tus apps con una pulsación."
+        },
+        "more": {
+          "title": "Y más correcciones",
+          "body": "El Pomodoro, el Calendario, el color de acento y el Conversor funcionan mejor."
+        },
+        "done": {
+          "title": "¡Esto es 1.13!",
+          "body": "Disfrútalo. Puedes volver a ver estas notas en Ajustes → Acerca de."
         }
       }
     }

@@ -1,25 +1,22 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useTransform, type MotionValue } from 'framer-motion'
-import { BellRing, Compass, LayoutGrid, LayoutTemplate, Plus, Search, Settings as SettingsIcon } from 'lucide-react'
+import { Compass, LayoutGrid, Plus, Search, Settings as SettingsIcon } from 'lucide-react'
 import type { NewWidget, Widget, WidgetType } from '../types/widget'
 import { widgetList, widgetRegistry, type WidgetDefinition } from '../lib/widgetRegistry'
 import { useAnchorMonitor } from '../store/monitorStore'
-import { useNotificationStore } from '../store/notificationStore'
 import { setForceInteractive } from '../lib/ipc'
 import { cn } from '../lib/utils'
-import { SettingsModal } from './SettingsModal'
-import { SpacesModal } from './SpacesModal'
-import { NotificationsPanel } from './NotificationsPanel'
+import { SETTINGS_SECTIONS, SettingsPanel, type SettingsSection } from './settings/SettingsPanel'
 import { PetArt } from './widgets/pet/PetArt'
 import { Tooltip } from './Tooltip'
 
 // The Layer Hub: the toolbar pulled down into a small app. Every widget with
-// a one-line description and a live demo, plus Spaces, Notifications and
-// Settings as views inside it. It hangs from the toolbar like a sheet, at the
+// a one-line description and a live demo, plus Settings as a view inside it
+// (Spaces and Notifications stay as their own pop-ups from the toolbar). It hangs from the toolbar like a sheet, at the
 // bar's exact width; it never covers the whole screen.
 
-export type HubView = 'widgets' | 'spaces' | 'notifications' | 'settings'
+export type HubView = 'widgets' | 'settings'
 type Category = 'all' | 'productivity' | 'time' | 'media' | 'system' | 'web' | 'fun'
 
 const CATEGORY_OF: Record<string, Exclude<Category, 'all'>> = {
@@ -407,9 +404,9 @@ export function LayerHub({
 }) {
   const { t } = useTranslation()
   const mon = useAnchorMonitor()
-  const unread = useNotificationStore((s) => s.items.reduce((n, i) => n + (i.read ? 0 : 1), 0))
   const setView = onView
   const [category, setCategory] = useState<Category>('all')
+  const [section, setSection] = useState<SettingsSection>('general')
   const [query, setQuery] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -464,7 +461,8 @@ export function LayerHub({
 
   useEffect(() => {
     if (view !== 'widgets') return
-    const id = window.setTimeout(() => searchRef.current?.focus(), 380)
+    // only once it's really out (it's pre-built, hidden, the moment the pill is pressed)
+    const id = window.setTimeout(() => reveal.get() > 0.5 && searchRef.current?.focus(), 380)
     return () => window.clearTimeout(id)
   }, [view])
 
@@ -478,8 +476,9 @@ export function LayerHub({
 
   // Everything about the sheet's position comes from `reveal`, frame by frame:
   // no React render while it's being pulled, so it never lags the cursor.
-  const sheetClip = useTransform(reveal, (p) => `inset(0% 0% ${(1 - p) * 100}% 0% round 0px 0px 22px 22px)`)
-  const sheetY = useTransform(reveal, [0, 1], [-12, 0])
+  // Slid out of a fixed frame (transform only, GPU-composited) rather than
+  // re-clipped each frame, and no live backdrop blur: both made dragging stutter.
+  const sheetY = useTransform(reveal, (p) => `${(p - 1) * 100}%`)
   const contentOpacity = useTransform(reveal, [0.25, 0.8], [0, 1])
   const contentY = useTransform(reveal, [0, 1], [-10, 0])
 
@@ -541,13 +540,14 @@ export function LayerHub({
 
   return (
     <div data-hit className={cn('fixed z-[4990]', !bar && '-translate-x-1/2')} style={{ left: bar ? bar.left : mon ? mon.x + mon.w / 2 : '50%', top, width }}>
-      {/* The sheet: revealed top-down like it's being pulled out of the bar. */}
+      {/* The sheet: slides down out of the bar like a drawer. */}
+      <div style={{ height, overflow: 'hidden', borderRadius: '0 0 22px 22px' }}>
       <motion.div
-        className="glass flex flex-col overflow-hidden border border-t-0 border-[var(--border)]"
+        className="layer-sheet flex flex-col overflow-hidden border border-t-0 border-[var(--border)] shadow-2xl"
         style={{
           height,
-          clipPath: sheetClip,
           y: sheetY,
+          willChange: 'transform',
           borderRadius: '0 0 22px 22px',
           background: 'linear-gradient(var(--surface), var(--surface)), linear-gradient(var(--surface), var(--surface))',
         }}
@@ -598,9 +598,40 @@ export function LayerHub({
               )}
             </AnimatePresence>
             <div className="my-1.5 h-px shrink-0 bg-[var(--border)]" />
-            {nav('spaces', t('toolbar.spaces'), <LayoutTemplate size={15} strokeWidth={1.7} />)}
-            {nav('notifications', t('toolbar.notifications'), <BellRing size={15} strokeWidth={1.7} />, unread)}
             {nav('settings', t('toolbar.settings'), <SettingsIcon size={15} strokeWidth={1.7} />)}
+            {/* settings sections unfold under Settings */}
+            <AnimatePresence initial={false}>
+              {view === 'settings' && (
+                <motion.div
+                  key="sections"
+                  className="shrink-0 overflow-hidden"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.32, ease }}
+                >
+                  <div className="pt-1">
+                    {SETTINGS_SECTIONS.map(({ id, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setSection(id)}
+                        className={cn(
+                          'relative flex h-7 w-full items-center gap-2 rounded-[8px] pl-7 pr-2.5 text-[12px] transition-colors',
+                          section === id ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                        )}
+                      >
+                        {section === id && (
+                          <motion.span layoutId="hub-sec" className="absolute left-3 h-3.5 w-[3px] rounded-full bg-[var(--accent)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+                        )}
+                        <Icon size={13} strokeWidth={1.8} className="shrink-0 opacity-80" />
+                        <span className="truncate">{t(`settings.tabs.${id}`)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             <button
               type="button"
               onClick={onTour}
@@ -622,17 +653,7 @@ export function LayerHub({
                 transition={{ duration: 0.26, ease }}
               >
                 {view === 'widgets' && <WidgetsView width={width - sideW} category={category} query={query} onAdd={onAdd} />}
-                {view === 'spaces' && (
-                  <div className="h-full overflow-y-auto">
-                    <SpacesModal embedded onClose={onClose} />
-                  </div>
-                )}
-                {view === 'notifications' && (
-                  <div className="h-full overflow-y-auto">
-                    <NotificationsPanel embedded onClose={onClose} />
-                  </div>
-                )}
-                {view === 'settings' && <SettingsModal embedded onClose={onClose} />}
+                {view === 'settings' && <SettingsPanel section={section} onClose={onClose} />}
               </motion.div>
           </div>
         </motion.div>
@@ -653,6 +674,7 @@ export function LayerHub({
           </Tooltip>
         </div>
       </motion.div>
+      </div>
     </div>
   )
 }

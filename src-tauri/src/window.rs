@@ -11,6 +11,19 @@ pub fn set_hotcorner(on: bool) {
     HOTCORNER.store(on, Ordering::Relaxed);
 }
 
+// Peek mode. Hold (default): Layer floats above apps only while Ctrl+Shift+`
+// is held. Toggle: each press flips it, so it can stay on top of everything
+// (asked for in issue #9, for shells like WacOS that cover the desktop layer).
+static PEEK_TOGGLE: AtomicBool = AtomicBool::new(false);
+static PEEK_PINNED: AtomicBool = AtomicBool::new(false);
+
+pub fn set_peek_toggle(on: bool) {
+    PEEK_TOGGLE.store(on, Ordering::Relaxed);
+    if !on {
+        PEEK_PINNED.store(false, Ordering::Relaxed);
+    }
+}
+
 // True while the given virtual key is physically held down.
 #[cfg(target_os = "windows")]
 fn key_down(vk: i32) -> bool {
@@ -419,6 +432,7 @@ fn start_hit_poll(window: WebviewWindow, hits: SharedHits) {
         let mut corner_since: Option<Instant> = None;
         let mut corner_fired = false;
         let mut was_peek = false;
+        let mut was_combo = false;
         // Track the virtual desktop so we can re-cover it when a monitor is
         // plugged in / removed / rearranged — no app restart needed.
         let mut last_vrect = virtual_screen_rect();
@@ -460,8 +474,20 @@ fn start_hit_poll(window: WebviewWindow, hits: SharedHits) {
             // Peek: hold Ctrl+Shift+` to float Layer above apps; release to
             // send it back to the desktop. Polled (not a global hotkey) so the
             // hold/release is reliable and doesn't steal the combo from apps.
-            let peek =
+            let combo =
                 key_down(0x11) && key_down(0x10) && key_down(0xC0); // Ctrl+Shift+`
+            let peek = if PEEK_TOGGLE.load(Ordering::Relaxed) {
+                // flip once per press (not every tick while held)
+                if combo && !was_combo {
+                    let pinned = !PEEK_PINNED.load(Ordering::Relaxed);
+                    PEEK_PINNED.store(pinned, Ordering::Relaxed);
+                    let _ = window.emit("peek-pinned", pinned);
+                }
+                PEEK_PINNED.load(Ordering::Relaxed)
+            } else {
+                combo
+            };
+            was_combo = combo;
             if peek {
                 set_topmost(&window, true);
             } else {

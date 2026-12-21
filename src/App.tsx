@@ -17,6 +17,7 @@ import { usePersistence } from './hooks/usePersistence'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useHitRegions } from './hooks/useHitRegions'
 import { useTheme } from './hooks/useTheme'
+import { useGlassWallpaper } from './hooks/useGlassWallpaper'
 import { useStartup } from './hooks/useStartup'
 import { useUpdateNotifications } from './hooks/useUpdateNotifications'
 import { useGalleryNotifications } from './hooks/useGalleryNotifications'
@@ -27,7 +28,7 @@ import { useClipboardWatcher } from './hooks/useClipboardWatcher'
 import { useScreensaver } from './hooks/useScreensaver'
 import { useWallpaperAccent } from './hooks/useWallpaperAccent'
 import { useSpaces } from './hooks/useSpaces'
-import { useHotcorner } from './hooks/useHotcorner'
+import { useHotcorner, usePeekMode } from './hooks/useHotcorner'
 import { useMonitors } from './hooks/useMonitors'
 import { useMonitorProfiles } from './hooks/useMonitorProfiles'
 import { useMonitorAnchor } from './hooks/useMonitorAnchor'
@@ -47,6 +48,7 @@ export default function App() {
   useKeyboardShortcuts()
   useHitRegions()
   useTheme()
+  useGlassWallpaper()
   useStartup()
   useUpdateNotifications()
   useGalleryNotifications()
@@ -58,6 +60,7 @@ export default function App() {
   useWallpaperAccent()
   useSpaces()
   useHotcorner()
+  usePeekMode()
   useMonitors()
   useMonitorProfiles()
   useMonitorAnchor()

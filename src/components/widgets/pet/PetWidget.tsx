@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
-import { Heart, Trash2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronDown, Heart, Trash2 } from 'lucide-react'
 import { PebbleIcon } from './PebbleIcon'
 import type { PetWidget as PetWidgetType } from '../../../types/widget'
 import type { WidgetDefinition } from '../../../lib/widgetRegistry'
@@ -12,6 +12,63 @@ import { cn } from '../../../lib/utils'
 import { DEFAULT_PET_COLOR, PET_COLORS, PetArt } from './PetArt'
 import { PET_SIZE } from './FreePet'
 import { newBrain, usualBedtime } from './petBrain'
+import { previewPebble } from './pebbleWorld'
+
+// Settings → Try it: every outfit and moment, played on this pebble on demand.
+const TRY_OUTFITS: [string, string][] = [
+  ['music', '🎧'], ['cold', '🧣'], ['snow', '❄️'], ['rain', '☔'], ['hot', '😎'], ['windy', '🌬️'], ['focus', '🎯'], ['glasses', '👓'],
+  ['coffee', '☕'], ['magnifier', '🔍'], ['crayon', '🖍️'], ['nightcap', '🌙'], ['santa', '🎅'], ['party', '🥳'], ['pumpkin', '🎃'], ['gpu', '🥵'],
+]
+const TRY_MOMENTS: [string, string][] = [
+  ['confetti', '🎉'], ['trophy', '🏆'], ['pet', '💗'], ['dizzy', '😵‍💫'], ['spin', '🌀'], ['tint', '🎨'], ['sneeze', '🤧'], ['hiccup', '🫢'],
+  ['lightning', '⚡'], ['snowflake', '🌨️'], ['splash', '💦'], ['loud', '🔊'], ['bolt', '🔌'], ['egg', '🍳'], ['boxes', '📦'], ['paper', '📄'],
+  ['camera', '📸'], ['wave', '👋'], ['bang', '❗'], ['cake', '🎂'], ['loveRain', '💘'], ['sparkles', '✨'],
+]
+function TryIt({ id }: { id: string }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const chip = (what: string, emoji: string) => (
+    <Tooltip key={what} label={t(`pet.try.${what}`)} side="top">
+      <button
+        type="button"
+        onClick={() => previewPebble(id, what)}
+        className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[var(--fill-1)] text-[15px] transition-all duration-150 hover:scale-110 hover:bg-[var(--fill-2)] active:scale-95"
+      >
+        {emoji}
+      </button>
+    </Tooltip>
+  )
+  return (
+    <div className="flex flex-col">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex h-8 items-center justify-between rounded-[9px] bg-[var(--fill-1)] px-2.5 text-[12px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--fill-2)]"
+      >
+        <span className="flex items-center gap-1.5">✨ {t('pet.try.title')}</span>
+        <ChevronDown size={14} className={cn('text-[var(--text-tertiary)] transition-transform duration-200', open && 'rotate-180')} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="flex max-h-[190px] flex-col gap-1.5 overflow-y-auto pt-2.5 [scrollbar-width:none]">
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">{t('pet.try.outfits')}</span>
+      <div className="grid grid-cols-6 gap-1">{TRY_OUTFITS.map(([w, e]) => chip(w, e))}</div>
+      <span className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">{t('pet.try.moments')}</span>
+      <div className="grid grid-cols-6 gap-1">{TRY_MOMENTS.map(([w, e]) => chip(w, e))}</div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
 
 // The pet's color is its widget accent, the same one the right-click menu
 // sets on any widget, so picking one here and there stay in sync.
@@ -128,6 +185,20 @@ function PetSettings({
       <FieldRow label={t('pet.settings.bubbles')}>
         <Toggle checked={widget.bubbles !== false} onChange={(v) => onUpdate({ bubbles: v })} />
       </FieldRow>
+      <FieldRow label={t('pet.settings.gear')}>
+        <Toggle checked={widget.gear !== false} onChange={(v) => onUpdate({ gear: v })} />
+      </FieldRow>
+      <FieldRow label={t('pet.settings.aware')}>
+        <Toggle checked={widget.aware !== false} onChange={(v) => onUpdate({ aware: v })} />
+      </FieldRow>
+      <FieldRow label={t('pet.settings.birthday')}>
+        <input
+          type="date"
+          value={widget.birthday ? `2000-${widget.birthday}` : ''}
+          onChange={(e) => onUpdate({ birthday: e.target.value ? e.target.value.slice(5) : undefined })}
+          className="h-7 w-[120px] rounded-[7px] bg-[var(--fill-1)] px-2 text-[11.5px] text-[var(--text-primary)] outline-none [color-scheme:dark]"
+        />
+      </FieldRow>
       <div className="flex flex-col gap-1 rounded-[10px] bg-[var(--fill-1)] p-2.5 text-[11.5px] text-[var(--text-secondary)]">
         <span className="flex items-center gap-1">
           <Heart size={12} fill="#FF6B9A" strokeWidth={0} />
@@ -136,6 +207,7 @@ function PetSettings({
         <span>{t('pet.settings.age', { count: days })}</span>
         <span>{bed !== null ? t('pet.settings.bedtime', { h: `${bed + 1}:00` }) : t('pet.settings.learning')}</span>
       </div>
+      <TryIt id={widget.id} />
       {/* The pet has no right-click menu, so removing it lives here. */}
       <button
         type="button"

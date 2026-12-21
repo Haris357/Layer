@@ -8,6 +8,7 @@ import type {
 import { Segmented, Toggle, FieldRow } from '../ui'
 import { cn } from '../../lib/utils'
 import { dateLocale } from '../../lib/locale'
+import { ClockOfClocks } from './clock/ClockOfClocks'
 import type { WidgetDefinition } from '../../lib/widgetRegistry'
 
 interface FontSpec {
@@ -366,6 +367,8 @@ function DisplayClock({
 
 function ClockRenderer({ widget }: { widget: ClockWidgetType }) {
   const card = widget.background !== false
+  if (widget.variant === 'grid')
+    return <ClockOfClocks format={widget.format} card={card} />
   if (widget.variant === 'display')
     return <DisplayClock widget={widget} card={card} />
   if (widget.variant === 'digital')
@@ -388,6 +391,17 @@ function ClockSettings({
 
   return (
     <div className="flex w-[248px] flex-col gap-3">
+      {widget.variant === 'grid' ? (
+        <Segmented
+          value={widget.format}
+          options={[
+            { value: '12h', label: t('clock.format.12h') },
+            { value: '24h', label: t('clock.format.24h') },
+          ]}
+          onChange={(v) => onUpdate({ format: v as ClockWidgetType['format'] })}
+        />
+      ) : (
+      <>
       {widget.variant === 'display' && (
         <Segmented
           value={widget.font ?? 'anurati'}
@@ -420,6 +434,8 @@ function ClockSettings({
           onChange={(v) => onUpdate({ showDate: v })}
         />
       </FieldRow>
+      </>
+      )}
     </div>
   )
 }
@@ -448,6 +464,11 @@ export const clockDefinition: WidgetDefinition<ClockWidgetType> = {
         showDate: true,
         font: 'anurati',
       },
+    },
+    {
+      key: 'grid',
+      label: 'Clock of clocks',
+      patch: { variant: 'grid', width: 480, height: 200, format: '24h' },
     },
     { key: 'world', label: 'World clock', patch: { type: 'worldclock' } },
   ],

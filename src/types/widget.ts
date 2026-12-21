@@ -102,7 +102,8 @@ export type ClockFont =
 
 export interface ClockWidget extends BaseWidget {
   type: 'clock'
-  variant: 'digital' | 'analog' | 'display'
+  // grid = the clock made of 24 small clocks
+  variant: 'digital' | 'analog' | 'display' | 'grid'
   format: '12h' | '24h'
   showSeconds: boolean
   showDate: boolean
@@ -375,6 +376,10 @@ export interface PetBrain {
   hours: number[]
   // Day ("YYYY-MM-DD") of the last bedtime yawn, so it happens once a day.
   lastYawnDay?: string
+  // "month-day" of the last special-day greeting (New Year, Christmas).
+  lastSpecial?: string
+  // Special moments already had ("weekend:2026-12-04"…), most recent last.
+  specials?: string[]
 }
 
 export interface PetWidget extends BaseWidget {
@@ -386,6 +391,12 @@ export interface PetWidget extends BaseWidget {
   // the widget accent.
   glow?: boolean
   bubbles?: boolean
+  // Outfits & props (weather clothes, headphones, umbrella…). Default on.
+  gear?: boolean
+  // Reacts to your PC: tasks, timers, system load, notifications. Default on.
+  aware?: boolean
+  // "MM-DD": a party hat and cake on your birthday.
+  birthday?: string
   brain?: PetBrain
 }
 

@@ -133,7 +133,7 @@ export function QuickPaste() {
             </div>
 
             {/* items */}
-            <div ref={list} className="min-h-0 flex-1 overflow-y-auto p-1.5 [scrollbar-width:thin]">
+            <div ref={list} className="min-h-0 flex-1 overflow-y-auto p-1.5 [scrollbar-width:none]">
               {shown.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 text-[12px] text-[var(--text-tertiary)]">
                   <Clipboard size={20} strokeWidth={1.6} />

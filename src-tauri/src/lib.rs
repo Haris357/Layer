@@ -10,6 +10,7 @@ mod screensaver;
 mod screentime;
 mod storage;
 mod window;
+mod taskbar;
 mod winget;
 
 use tauri::menu::{MenuBuilder, MenuItemBuilder};
@@ -260,7 +261,9 @@ pub fn run() {
             commands::get_screensaver_theme,
             commands::show_in_folder,
             commands::get_wallpaper_accent,
+            commands::get_wallpaper_blur,
             commands::set_hotcorner,
+            commands::set_peek_toggle,
             commands::get_system_stats,
             commands::get_system_location,
             commands::list_apps,
@@ -313,6 +316,9 @@ pub fn run() {
             commands::empty_recycle_bin,
             commands::lock_screen,
             commands::list_winget_upgrades,
+            commands::taskbar_status,
+            commands::taskbar_install,
+            commands::taskbar_apply,
             commands::winget_upgrade,
         ])
         .run(tauri::generate_context!())

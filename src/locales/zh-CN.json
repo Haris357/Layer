@@ -76,7 +76,9 @@
       "notch": "刘海",
       "sync": "云同步",
       "shortcuts": "快捷键",
-      "about": "关于"
+      "about": "关于",
+      "pointer": "鼠标指针",
+      "desktop": "桌面与小组件"
     },
     "general": {
       "snapToGrid": "组件对齐网格",
@@ -157,6 +159,69 @@
       "openFolder": "打开文件夹",
       "exportFailed": "导出失败",
       "exportDialogTitle": "将画布导出为图片"
+    },
+    "desc": {
+      "general": "语言与启动方式。",
+      "appearance": "主题、强调色与界面大小。",
+      "pointer": "让 Windows 光标更清爽。将鼠标悬停在方块上即可试用。",
+      "desktop": "小组件对齐、工具栏行为以及 Layer 使用的显示器。",
+      "screensaver": "离开时屏幕显示的内容。",
+      "shortcuts": "主要操作的键盘快捷键。",
+      "about": "版本、更新与联系方式。"
+    },
+    "groups": {
+      "startup": "启动",
+      "layout": "布局",
+      "toolbar": "工具栏",
+      "displays": "显示器",
+      "danger": "危险操作",
+      "behaviour": "行为",
+      "updates": "更新",
+      "links": "链接",
+      "taskbar": "任务栏"
+    },
+    "hints": {
+      "startup": "登录 Windows 时自动打开 Layer。",
+      "theme": "浅色、深色或跟随 Windows。",
+      "wallpaper": "从壁纸中提取强调色。",
+      "snap": "拖动或调整大小时小组件自动整齐对齐。",
+      "nub": "屏幕顶部的小把手，用于打开工具栏。",
+      "hotCorner": "将鼠标移到左上角即可切换空间。",
+      "reset": "移除“{{name}}”中的所有小组件，且无法撤销。"
+    },
+    "skins": {
+      "title": "风格",
+      "classic": {
+        "name": "经典",
+        "desc": "Layer 原本的外观"
+      },
+      "glass": {
+        "name": "液态玻璃",
+        "desc": "通透的磨砂玻璃"
+      }
+    },
+    "peek": {
+      "label": "快速查看",
+      "hold": "按住",
+      "toggle": "切换",
+      "holdHint": "按住按键时 Layer 浮在应用上方，松开后返回桌面。",
+      "toggleHint": "按一次让 Layer 始终位于所有应用上方，再按一次返回桌面。",
+      "pinned": "Layer 已固定在应用上方",
+      "unpinned": "Layer 已回到桌面"
+    },
+    "taskbar": {
+      "label": "半透明任务栏",
+      "hint": "让 Windows 任务栏变为透明，立即生效。",
+      "needs": "需要 TranslucentTB（免费开源工具），Layer 可以帮你安装。",
+      "install": "安装 TranslucentTB",
+      "installing": "正在安装…",
+      "installFailed": "无法安装 TranslucentTB。请检查 winget，或从 Microsoft Store 安装。",
+      "failed": "无法更改任务栏。TranslucentTB 是否在运行？",
+      "off": "关",
+      "clear": "透明",
+      "blur": "模糊",
+      "acrylic": "亚克力",
+      "credit": "任务栏效果由以下工具实现："
     }
   },
   "note": {
@@ -679,7 +744,50 @@
       "again": "再来！再来！",
       "wee": "呜呼～！",
       "ouch": "哎哟！",
-      "held": "喂，放我下来！"
+      "held": "喂，放我下来！",
+      "vibe": "这首好上头 🎶",
+      "musicStop": "咦？音乐呢？",
+      "cold": "好冷，外面 {{temp}}° 🧣",
+      "snow": "下雪啦！❄️",
+      "rain": "还好带了伞 ☔",
+      "storm": "呀！⛈️",
+      "hot": "今天好热 😎",
+      "windy": "哇，风好大！🌬️",
+      "cpuHot": "呼… CPU {{n}}% 🥵",
+      "gpuHot": "GPU {{n}}°C，都能煎蛋了 🍳",
+      "memFull": "好…挤… 内存 {{n}}% 😵",
+      "diskFull": "存储已用 {{n}}% 📦 该清理一下了？",
+      "batteryLow": "电量 {{n}}%… 快喂我 🔌",
+      "plugged": "啊，来电了！⚡",
+      "taskDone": "干得好！✅",
+      "allDone": "全部完成！太棒了，{{name}} 🏆",
+      "countdownDone": "时候到了！🎉 {{label}}",
+      "eventSoon": "{{title}} 还有 10 分钟 👀",
+      "focus": "专注模式，我安静待着 🤫",
+      "breakTime": "休息一下，{{name}}！和我一起伸个懒腰 ☕",
+      "hour": "{{h}} 点啦 ⏰",
+      "lateNight": "很晚了，{{name}}… 该睡了？😴",
+      "petted": "嘻嘻，好痒 💗",
+      "friend": "嗨，{{name}}！👋",
+      "newYear": "新年快乐，{{name}}！🎆",
+      "christmas": "圣诞快乐，{{name}}！🎄",
+      "dizzy": "哇… 天旋地转 😵‍💫",
+      "loud": "太吵啦！🔊",
+      "mute": "嘘… 🤫",
+      "lightMode": "啊，好亮！😎",
+      "darkMode": "啊，好舒服 🌙",
+      "camera": "嗨，摄像头！👋",
+      "newWidget": "哇，新东西！✨",
+      "whoa": "哇！",
+      "achoo": "阿嚏！🤧",
+      "hic": "嗝！",
+      "bored": "好无聊… 陪我玩吧，{{name}}？🥱",
+      "birthday": "生日快乐，{{name}}！🎂",
+      "valentine": "情人节快乐，{{name}} 💗",
+      "halloween": "万圣节快乐！🎃",
+      "weekend": "周末啦！🎉",
+      "monday": "又是星期一… ☕",
+      "newDay": "崭新的一天 ✨"
     },
     "settings": {
       "name": "小石子名字",
@@ -689,7 +797,53 @@
       "age_other": "相伴 {{count}} 天",
       "bedtime": "已学会你的休息时间：约 {{h}}",
       "learning": "还在学习你的作息…",
-      "glow": "光晕"
+      "glow": "光晕",
+      "gear": "服装与道具",
+      "aware": "对你的电脑做出反应",
+      "birthday": "生日"
+    },
+    "try": {
+      "outfits": "试穿装扮",
+      "moments": "试试动作",
+      "music": "听音乐摇摆",
+      "cold": "寒冷天气",
+      "snow": "下雪",
+      "rain": "下雨",
+      "hot": "炎热天气",
+      "windy": "大风",
+      "focus": "专注时段",
+      "glasses": "阅读",
+      "coffee": "咖啡",
+      "magnifier": "搜索中",
+      "crayon": "画画",
+      "nightcap": "深夜",
+      "santa": "圣诞帽",
+      "party": "派对帽",
+      "pumpkin": "万圣节",
+      "gpu": "GPU 过热",
+      "confetti": "完成任务",
+      "trophy": "全部完成",
+      "pet": "摸摸",
+      "dizzy": "头晕",
+      "spin": "切歌",
+      "tint": "复制了颜色",
+      "sneeze": "打喷嚏",
+      "hiccup": "打嗝",
+      "lightning": "闪电",
+      "snowflake": "接雪花",
+      "splash": "踩水坑",
+      "loud": "太吵了",
+      "bolt": "接通电源",
+      "egg": "GPU 煎蛋",
+      "boxes": "存储已满",
+      "paper": "复制了文字",
+      "camera": "复制了图片",
+      "wave": "打招呼",
+      "bang": "通知",
+      "cake": "生日",
+      "loveRain": "情人节",
+      "sparkles": "闪闪发光",
+      "title": "试试动画"
     }
   },
   "converter": {
@@ -931,7 +1085,7 @@
       },
       "settings": {
         "title": "设置",
-        "body": "主题、语言、开机启动、快捷键等。随时可在“设置 → 关于”中重新查看本导览。"
+        "body": "主题、语言、启动、快捷键等都在 Layer Hub 中。可随时在 设置 → 关于 中重新观看本导览。"
       },
       "hotkey": {
         "title": "一键切换",
@@ -1119,7 +1273,8 @@
       "analog": "指针",
       "digital": "数字",
       "display": "显示",
-      "world": "世界时钟"
+      "world": "世界时钟",
+      "grid": "钟表组成的时钟"
     },
     "calendar": {
       "calendar": "日历",
@@ -1307,6 +1462,56 @@
         "done": {
           "title": "这就是 1.12.1！",
           "body": "尽情使用。这些说明可在 设置 → 关于 中再次查看。"
+        }
+      }
+    },
+    "v113": {
+      "headline": "液态玻璃、更生动的 Pebbles 与更清爽的设置",
+      "notes": {
+        "glass": "液态玻璃：磨砂玻璃般的小组件，背后是模糊的壁纸。设置 → 外观。",
+        "pebbles": "Pebbles 会对音乐、天气、CPU、待办等做出反应，还有新服装和特效。",
+        "settings": "设置现在位于 Layer Hub 中，分区清晰、布局更整洁。",
+        "clockgrid": "钟表组成的时钟：由 24 个小时钟组成的新时钟样式，指针转动拼出时间。",
+        "taskbar": "半透明任务栏：透明、模糊或亚克力，由 TranslucentTB 实现。设置 → 桌面与小组件。",
+        "peek": "快速查看现在可切换：按一次 Ctrl+Shift+` 即可让 Layer 保持在应用上方。",
+        "fixes": "修复：番茄钟循环、多显示器下的日历弹窗、幻灯片壁纸的强调色、换算器故障，并且不再显示滚动条。"
+      },
+      "tour": {
+        "intro": {
+          "title": "欢迎使用 Layer 1.13",
+          "body": "快速了解新功能，不到一分钟。"
+        },
+        "glass": {
+          "title": "液态玻璃",
+          "body": "在 设置 → 外观 中开启，小组件会变成壁纸上的磨砂玻璃。"
+        },
+        "pebbles": {
+          "title": "Pebbles 活起来了",
+          "body": "你的 Pebble 会对音乐、天气、电脑和你的一天做出反应，并换上相应的服装。"
+        },
+        "settings": {
+          "title": "设置移到了 Hub",
+          "body": "打开 Hub 并选择“设置”，每个选项现在都有自己的分区。"
+        },
+        "clockgrid": {
+          "title": "钟表组成的时钟",
+          "body": "添加时钟并选择“钟表组成的时钟”，每分钟指针都会舞动到新的时间。"
+        },
+        "taskbar": {
+          "title": "透明的任务栏",
+          "body": "设置 → 桌面与小组件 → 任务栏，可选透明、模糊或亚克力。"
+        },
+        "peek": {
+          "title": "随心快速查看",
+          "body": "在 设置 → 快捷键 中将快速查看设为“切换”，按一次即可将 Layer 固定在应用上方。"
+        },
+        "more": {
+          "title": "还有更多修复",
+          "body": "番茄钟、日历、强调色和换算器都更稳定了。"
+        },
+        "done": {
+          "title": "这就是 1.13！",
+          "body": "尽情享受。你可以随时在 设置 → 关于 中再次查看这些说明。"
         }
       }
     }

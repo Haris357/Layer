@@ -201,9 +201,18 @@ body {
   outline: none;
 }
 
+/* Layer never shows a scrollbar anywhere: lists still scroll (wheel, touch,
+   drag), the bars are just hidden. The standard property wins over the
+   ::-webkit one in current WebView2, so both are forced. */
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+}
 ::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  display: none;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 input[type='range'] {
@@ -323,4 +332,105 @@ input {
   to {
     background-position-x: calc(var(--ptr-w) * -1);
   }
+}
+
+/* ── Styles (Settings → Appearance → Style) ─────────────────────────────────
+   :root[data-skin] re-skins the whole app: the colour tokens, plus how every
+   `.glass` panel (widgets, toolbar, menus) and the hub sheet (.layer-sheet)
+   are drawn. Light/dark (data-theme) still applies inside it.
+   'classic' is the default and has no rules here. Shadows are switched off
+   app-wide above; a style that needs them re-enables them with !important at
+   a higher specificity. */
+
+/* Liquid Glass. The shared colour tokens stay exactly as in Classic (solid),
+   so inputs, menus and buttons never turn see-through; only real panels
+   (.glass and the hub sheet) become glass. Their "blur" is a pre-blurred copy
+   of the wallpaper (--glass-wall, hooks/useGlassWallpaper.ts) fixed to the
+   window, so each panel shows the desktop right behind it, frosted. */
+:root[data-skin='glass'] {
+  --glass-tint: rgba(24, 24, 32, 0.34);
+  --glass-wash: rgba(255, 255, 255, 0.07);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-rim: rgba(255, 255, 255, 0.38);
+  --glass-floor: rgba(255, 255, 255, 0.05);
+  --fill-1: rgba(255, 255, 255, 0.07);
+  --fill-2: rgba(255, 255, 255, 0.12);
+  --fill-3: rgba(255, 255, 255, 0.18);
+}
+:root[data-skin='glass'][data-theme='light'] {
+  --glass-tint: rgba(255, 255, 255, 0.74);
+  --glass-wash: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-rim: rgba(255, 255, 255, 0.95);
+  --glass-floor: rgba(0, 0, 0, 0.04);
+  --fill-1: rgba(255, 255, 255, 0.35);
+  --fill-2: rgba(255, 255, 255, 0.5);
+  --fill-3: rgba(255, 255, 255, 0.65);
+}
+/* No blurred wallpaper yet (still loading, or a solid colour): a dense frost,
+   never a clear pane that shows sharp things through it. */
+:root[data-skin='glass']:not([data-glass-wall]) {
+  --glass-tint: rgba(30, 30, 38, 0.9);
+}
+:root[data-skin='glass'][data-theme='light']:not([data-glass-wall]) {
+  --glass-tint: rgba(245, 245, 249, 0.92);
+}
+:root[data-skin='glass'] :is(.glass, .layer-sheet) {
+  background:
+    linear-gradient(var(--widget-accent-tint, transparent), var(--widget-accent-tint, transparent)),
+    linear-gradient(180deg, var(--glass-wash), transparent 60%),
+    linear-gradient(var(--glass-tint), var(--glass-tint)),
+    var(--glass-wall, none) 0 0 / 100vw 100vh no-repeat fixed !important;
+  border-color: var(--glass-edge) !important;
+  /* a lit top rim and a faint floor: reads as a thick pane, not a sticker */
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 var(--glass-floor) !important;
+}
+/* white text over a busy frosted wallpaper needs a whisper of lift */
+:root[data-skin='glass']:not([data-theme='light']) :is(.glass, .layer-sheet) {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+/* a widget's own accent ring stays on top of the glass rim */
+:root[data-skin='glass'] [data-accent] .glass:not([data-popover]) {
+  box-shadow:
+    0 0 0 1px var(--widget-accent-ring),
+    inset 0 1px 0 var(--glass-rim) !important;
+}
+
+/* "No background" widgets stay see-through in every style. */
+:root [data-nobg] .glass:not([data-popover]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Changing style or light/dark: the new look grows out of the click point
+   (lib/skinTransition.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: skin-reveal 0.75s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes skin-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+/* Fallback without view transitions: a quick colour cross-fade. */
+.skin-fading,
+.skin-fading * {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease,
+    fill 0.4s ease !important;
 }

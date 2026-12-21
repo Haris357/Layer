@@ -3,6 +3,11 @@ import { useSettingsStore } from '../store/settingsStore'
 
 export function useTheme(): void {
   const theme = useSettingsStore((s) => s.theme)
+  const skin = useSettingsStore((s) => s.skin)
+
+  useEffect(() => {
+    document.documentElement.dataset.skin = skin
+  }, [skin])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')

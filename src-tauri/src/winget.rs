@@ -183,6 +183,27 @@ pub fn upgrade(id: &str) -> Result<(), String> {
     }
 }
 
+pub fn install(id: &str) -> Result<(), String> {
+    let (code, _) = run(
+        &[
+            "install",
+            "--id",
+            id,
+            "--exact",
+            "--silent",
+            "--accept-package-agreements",
+            "--accept-source-agreements",
+            "--disable-interactivity",
+        ],
+        Duration::from_secs(15 * 60),
+    )?;
+    if code == 0 {
+        Ok(())
+    } else {
+        Err(ERR_FAILED.into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -9,6 +9,9 @@ import { useMonitorStore, type MonitorRect } from '../../../store/monitorStore'
 import { SettingsPopover } from '../SettingsPopover'
 import { DEFAULT_PET_COLOR, PetArt, type Eyes, type Mouth } from './PetArt'
 import { newBrain, pick, todayKey, usualBedtime } from './petBrain'
+import { onPebbleEvent, usePebbleWorld, useWorldLoop, type PebbleEvent } from './pebbleWorld'
+import { NO_GEAR, type Gear } from './PetGear'
+import { FxBurstLayer, FxLoopLayer, type FxBurst, type FxLoop } from './PetFx'
 
 // A Desktop Pebble lives on the whole canvas, not in a card. It hops along the
 // tops of your widgets and the bottom of the screen, jumps between them, and
@@ -141,7 +144,7 @@ function Hearts() {
 // A small soft puff where it lands hard.
 function Dust({ x, y }: { x: number; y: number }) {
   return (
-    <div className="pointer-events-none absolute" style={{ left: x, top: y, zIndex: 9000 }}>
+    <div className="pointer-events-none absolute" style={{ left: x, top: y, zIndex: 4980 }}>
       {[-1, -0.4, 0.4, 1].map((d, i) => (
         <motion.span
           key={i}
@@ -154,6 +157,18 @@ function Dust({ x, y }: { x: number; y: number }) {
       ))}
     </div>
   )
+}
+
+/** True for `ms` after the timestamp `at` (typing, drawing…). */
+function useRecent(at: number, ms: number) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (!at) return
+    setOn(true)
+    const id = window.setTimeout(() => setOn(false), Math.max(0, ms - (Date.now() - at)))
+    return () => window.clearTimeout(id)
+  }, [at, ms])
+  return on
 }
 
 export function FreePet({ widget }: { widget: PetWidget }) {
@@ -179,6 +194,27 @@ export function FreePet({ widget }: { widget: PetWidget }) {
   const [bubble, setBubble] = useState<string | null>(null)
   const [hearts, setHearts] = useState(0)
   const [dust, setDust] = useState<{ id: number; x: number; y: number }[]>([])
+  // Reactions: one-shot particle bursts, pink cheeks, a party hat for a while,
+  // low-battery droop, reading glasses while you type, where its eyes follow.
+  const [bursts, setBursts] = useState<{ id: number; kind: FxBurst }[]>([])
+  const [blush, setBlush] = useState(false)
+  const [partyUntil, setPartyUntil] = useState(0)
+  const [droopUntil, setDroopUntil] = useState(0)
+  const [reading, setReading] = useState(false)
+  const [gaze, setGaze] = useState(0)
+  const [dizzyUntil, setDizzyUntil] = useState(0) // spun / shaken too hard
+  const [tint, setTint] = useState<string | null>(null) // you copied a colour: it turns that colour
+  const [sunUntil, setSunUntil] = useState(0) // switched to light mode: shades on
+  const [startledUntil, setStartledUntil] = useState(0) // lightning, a loud speaker
+  const [lookUp, setLookUp] = useState(false) // catching a snowflake
+  const dizzyNext = useRef(false) // land, then be dizzy
+  const shake = useRef({ dir: 0, x: 0, flips: 0, at: 0 })
+  const rainyRef = useRef(false)
+  const gearRef = useRef(true)
+  // Settings → "Try it": an outfit / effect shown for a few seconds on demand.
+  const [preview, setPreview] = useState<{ gear: Partial<Gear>; loops: FxLoop[]; vibe: boolean } | null>(null)
+  const previewTimer = useRef<number | undefined>(undefined)
+  const lean = useRef(0) // wind: degrees it leans into the gust
 
   // ── Engine state (refs: read and written every physics step) ──────────
   const pos = useRef({ x: widget.x, y: widget.y })
@@ -254,6 +290,8 @@ export function FreePet({ widget }: { widget: PetWidget }) {
     const v = vel.current
     p.y = s.y - FOOT
     support.current = s
+    // in the rain, a hard landing splashes
+    if (rainyRef.current && impact > 260) burst('splash')
     // squash in proportion to how hard it hit
     wobble(-clamp((impact / 1000) * 2.4, 0.5, 5))
     if (!soft.current && impact >= BOUNCE_AT) {
@@ -267,6 +305,14 @@ export function FreePet({ widget }: { widget: PetWidget }) {
     v.x = 0
     v.y = 0
     phase.current = 'ground'
+    if (dizzyNext.current) {
+      dizzyNext.current = false
+      window.setTimeout(() => {
+        setDizzyUntil(Date.now() + 1800)
+        burst('stars')
+        say(t('pet.lines.dizzy'))
+      }, 0)
+    }
     if (walkTo.current !== null) {
       setMood('walk')
       nextHopAt.current = clock.current + HOP_GAP
@@ -339,6 +385,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
         if (hit) land(hit, v.y)
       }
     } else {
+      tiltTarget = lean.current
       // On the ground: launch a planned hop, or plan the next one.
       const h = hop.current
       if (h && clock.current >= h.at) {
@@ -403,7 +450,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
       hop.current === null &&
       Math.abs(j.s) < 0.002 &&
       Math.abs(j.v) < 0.02 &&
-      Math.abs(r.a) < 0.1 &&
+      Math.abs(r.a - lean.current) < 0.1 &&
       Math.abs(r.v) < 0.1
     )
   }
@@ -423,7 +470,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
       if (resting()) {
         // settle exactly, then stop until something happens
         jelly.current = { s: 0, v: 0, target: 0 }
-        tilt.current = { a: 0, v: 0 }
+        tilt.current = { a: lean.current, v: 0 }
         draw()
         raf.current = null
         return
@@ -482,12 +529,42 @@ export function FreePet({ widget }: { widget: PetWidget }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kick, setMood])
 
+  // Jump onto a surface (a widget's top or the floor). Solves the arc that
+  // lands exactly on it, with a deeper crouch first. Returns the flight time.
+  const jumpOnto = (dest: Surface, at?: number): number => {
+    const lo = Math.max(dest.x1, mon.current.x)
+    const hi = Math.min(dest.x2, mon.current.x + mon.current.w) - PET_SIZE
+    const gx = at !== undefined ? clamp(at, lo, Math.max(lo, hi)) : lo + Math.random() * Math.max(0, hi - lo)
+    const dx = gx - pos.current.x
+    const dy = dest.y - FOOT - pos.current.y
+    const T = clamp(Math.hypot(dx, dy) / 560, 0.42, 0.9)
+    walkTo.current = null
+    setMood('crouch')
+    planHop(dx / T, (dy - 0.5 * GRAVITY * T * T) / T, 2.4, 0.16)
+    kick()
+    return T + 0.16
+  }
+
+  /** Go stand on a widget (if it's on this screen), then do `then`. */
+  const visit = (widgetId: string | null, then: () => void) => {
+    const s = widgetId ? surfaces(mon.current, widget.id).find((x) => x.id === widgetId) : null
+    if (!s || phase.current !== 'ground' || moodRef.current === 'sleep' || support.current?.id === widgetId) {
+      then()
+      return
+    }
+    const T = jumpOnto(s, s.x1 + (s.x2 - s.x1) / 2 - PET_SIZE / 2)
+    window.setTimeout(then, T * 1000 + 260)
+  }
+
   // Wandering: hop along the current surface, or jump to another widget.
   useEffect(() => {
     let id: number
     const next = () => {
       id = window.setTimeout(() => {
-        if (phase.current === 'ground' && moodRef.current === 'idle' && !selectedRef.current) {
+        // Stays put during a focus session, and mostly while it's vibing to music.
+        const world = usePebbleWorld.getState()
+        const settled = world.focus || (world.playing && Math.random() < 0.75)
+        if (phase.current === 'ground' && moodRef.current === 'idle' && !selectedRef.current && !settled) {
           const s = support.current
           const x = pos.current.x
           const r = Math.random()
@@ -506,19 +583,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
           } else if (r < 0.8) {
             const options = surfaces(mon.current, widget.id).filter((p) => p.x2 - p.x1 >= PET_SIZE + 8 && p.id !== s?.id)
             const dest = options.length ? pick(options) : null
-            if (dest) {
-              const lo = Math.max(dest.x1, mon.current.x)
-              const hi = Math.min(dest.x2, mon.current.x + mon.current.w) - PET_SIZE
-              const gx = lo + Math.random() * Math.max(0, hi - lo)
-              // Solve the arc that lands exactly on the target; a deeper
-              // crouch first for a big jump.
-              const dx = gx - x
-              const dy = dest.y - FOOT - pos.current.y
-              const T = clamp(Math.hypot(dx, dy) / 560, 0.42, 0.9)
-              setMood('crouch')
-              planHop(dx / T, (dy - 0.5 * GRAVITY * T * T) / T, 2.4, 0.16)
-              kick()
-            }
+            if (dest) jumpOnto(dest)
           }
         }
         next()
@@ -607,6 +672,505 @@ export function FreePet({ widget }: { widget: PetWidget }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, say, saveBrain])
 
+  // ── Senses & reactions ────────────────────────────────────────────────
+  const aware = widget.aware !== false
+  const loop = useRef(useWorldLoop()).current
+  useEffect(() => {
+    loop.start()
+    return () => loop.end()
+  }, [loop])
+
+  const burst = useCallback((kind: FxBurst) => {
+    const id = Date.now() + Math.random()
+    setBursts((b) => [...b.slice(-3), { id, kind }])
+    window.setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1700)
+  }, [])
+
+  // Lines it volunteers on its own: never during focus, never back to back.
+  const lastLine = useRef(0)
+  const remark = useCallback(
+    (text: string, gap = 40_000) => {
+      if (usePebbleWorld.getState().focus) return
+      const now = Date.now()
+      if (now - lastLine.current < gap) return
+      lastLine.current = now
+      say(text)
+    },
+    [say],
+  )
+
+  // A small celebratory hop (no physics surprises if it's mid-air).
+  const cheer = (big = false) => {
+    if (phase.current !== 'ground' || moodRef.current === 'sleep') return
+    setMood('happy')
+    setHearts((n) => n + 1)
+    planHop(0, big ? -720 : -520, big ? 2 : 1.4, 0.06)
+    kick()
+    window.setTimeout(() => moodRef.current === 'happy' && setMood('idle'), 1400)
+  }
+
+  const react = useRef<(e: PebbleEvent) => void>(() => {})
+  const showFor = (p: { gear?: Partial<Gear>; loops?: FxLoop[]; vibe?: boolean }, ms = 5000) => {
+    window.clearTimeout(previewTimer.current)
+    setPreview({ gear: p.gear ?? {}, loops: p.loops ?? [], vibe: !!p.vibe })
+    previewTimer.current = window.setTimeout(() => setPreview(null), ms)
+  }
+  const runPreview = (what: string) => {
+    if (moodRef.current === 'sleep') setMood('idle')
+    const outfits: Record<string, { gear?: Partial<Gear>; loops?: FxLoop[]; vibe?: boolean }> = {
+      music: { gear: { headphones: true }, loops: ['notes'], vibe: true },
+      cold: { gear: { head: 'beanie', scarf: true }, loops: ['breath'] },
+      snow: { gear: { head: 'beanie', scarf: true }, loops: ['snow'] },
+      rain: { gear: { hand: 'umbrella' }, loops: ['rain'] },
+      hot: { gear: { face: 'sunglasses', hand: 'fan' }, loops: ['sweat'] },
+      windy: { gear: { scarf: true, windy: true } },
+      santa: { gear: { head: 'santa' } },
+      party: { gear: { head: 'party' } },
+      pumpkin: { gear: { head: 'pumpkin' } },
+      nightcap: { gear: { head: 'nightcap', hand: 'lantern' } },
+      focus: { gear: { head: 'headband' } },
+      glasses: { gear: { face: 'glasses' } },
+      coffee: { gear: { hand: 'coffee' } },
+      magnifier: { gear: { hand: 'magnifier' } },
+      crayon: { gear: { hand: 'crayon' } },
+      gpu: { loops: ['steam', 'sweat'] },
+    }
+    if (outfits[what]) return showFor(outfits[what]!)
+    const go = (fx: FxBurst) => burst(fx)
+    switch (what) {
+      case 'confetti': go('confetti'); cheer(); break
+      case 'trophy': go('trophy'); go('confetti'); cheer(true); break
+      case 'dizzy': setDizzyUntil(Date.now() + 1800); go('stars'); break
+      case 'tint': { const c = pick(['#FF6B6B', '#FFD43B', '#69DB7C', '#4DABF7', '#9775FA', '#F783AC']); setTint(c); window.setTimeout(() => setTint((x) => (x === c ? null : x)), 4000); break }
+      case 'pet': setBlush(true); window.setTimeout(() => setBlush(false), 2200); cheer(); break
+      case 'sneeze': say(t('pet.lines.achoo')); wobble(2.8); tilt.current.v += 260; kick(); break
+      case 'hiccup': [0, 1, 2].forEach((i) => window.setTimeout(() => { planHop(0, -240, 0.6, 0.02); kick(); if (i === 0) say(t('pet.lines.hic')) }, i * 900)); break
+      case 'lightning': go('flash'); setStartledUntil(Date.now() + 1400); wobble(-2.2); kick(); break
+      case 'snowflake': showFor(outfits.snow!, 3000); setLookUp(true); planHop(0, -380, 1, 0.05); kick(); window.setTimeout(() => { setLookUp(false); go('sparkles') }, 900); break
+      case 'loud': setStartledUntil(Date.now() + 1800); wobble(2.6); kick(); break
+      case 'spin': tilt.current.v = 820; planHop(0, -460, 1.2, 0.05); kick(); break
+      case 'splash': go('splash'); planHop(0, -300, 0.8, 0.02); kick(); break
+      default: go(what as FxBurst)
+    }
+  }
+  react.current = (e: PebbleEvent) => {
+    if (e.kind === 'preview') {
+      if (e.id === widget.id && phase.current !== 'drag') runPreview(e.what)
+      return
+    }
+    if (!aware || moodRef.current === 'held') return
+    const asleepNow = moodRef.current === 'sleep'
+    switch (e.kind) {
+      case 'taskDone':
+        visit(e.widgetId, () => {
+          burst(e.all ? 'trophy' : 'confetti')
+          if (e.all) window.setTimeout(() => burst('confetti'), 350)
+          cheer(e.all)
+          remark(t(e.all ? 'pet.lines.allDone' : 'pet.lines.taskDone', { name }), 6000)
+        })
+        break
+      case 'countdownDone':
+        visit(e.widgetId, () => {
+          setPartyUntil(Date.now() + 60_000)
+          burst('confetti')
+          cheer(true)
+          remark(t('pet.lines.countdownDone', { label: e.label || '🎉' }), 0)
+        })
+        break
+      case 'eventSoon':
+        visit(e.widgetId, () => {
+          burst('bang')
+          remark(t('pet.lines.eventSoon', { title: e.title }), 0)
+        })
+        break
+      case 'copied':
+        if (asleepNow) return
+        burst(e.image ? 'camera' : 'paper')
+        // copy a colour and it tries it on for a few seconds
+        if (e.color && gearRef.current) {
+          setTint(e.color)
+          window.setTimeout(() => setTint((c) => (c === e.color ? null : c)), 5000)
+        }
+        wobble(-1.2)
+        kick()
+        break
+      case 'volMax':
+        if (asleepNow) return
+        setStartledUntil(Date.now() + 1800)
+        wobble(2.6)
+        kick()
+        remark(t('pet.lines.loud'), 60_000)
+        break
+      case 'volMute':
+        if (asleepNow) return
+        remark(t('pet.lines.mute'), 60_000)
+        break
+      case 'theme':
+        if (asleepNow) return
+        if (!e.dark && gearRef.current) setSunUntil(Date.now() + 4500)
+        remark(t(e.dark ? 'pet.lines.darkMode' : 'pet.lines.lightMode'), 30_000)
+        break
+      case 'widgetAdded': {
+        if (asleepNow) return
+        const w = useCanvasStore.getState().widgets.find((x) => x.id === e.id)
+        if (w) setFacing(w.x > pos.current.x ? 1 : -1)
+        if (e.type === 'camera') {
+          burst('wave')
+          remark(t('pet.lines.camera'), 0)
+        } else {
+          burst('bang')
+          if (Math.random() < 0.4) remark(t('pet.lines.newWidget'), 5 * 60_000)
+        }
+        break
+      }
+      case 'widgetRemoved':
+        // the widget it was standing on just vanished
+        if (support.current?.id === e.id && !asleepNow) {
+          setStartledUntil(Date.now() + 1200)
+          say(t('pet.lines.whoa'))
+        }
+        break
+      case 'notify':
+        if (asleepNow) return
+        burst('bang')
+        wobble(1)
+        kick()
+        break
+      case 'songChange':
+        if (asleepNow || phase.current !== 'ground') return
+        tilt.current.v = 820 * (Math.random() < 0.5 ? 1 : -1)
+        planHop(0, -460, 1.2, 0.05)
+        kick()
+        break
+      case 'plugged':
+        burst('bolt')
+        if (!asleepNow) cheer()
+        setDroopUntil(0)
+        remark(t('pet.lines.plugged'), 0)
+        break
+      case 'batteryLow':
+        setDroopUntil(Date.now() + 10 * 60_000)
+        remark(t('pet.lines.batteryLow', { n: e.n }), 0)
+        break
+      case 'cpuHot':
+        if (asleepNow) return
+        visit(e.widgetId, () => {
+          burst('drop')
+          remark(t('pet.lines.cpuHot', { n: e.n }), 0)
+        })
+        break
+      case 'gpuHot':
+        if (asleepNow) return
+        visit(e.widgetId, () => {
+          burst('egg')
+          remark(t('pet.lines.gpuHot', { n: e.n }), 0)
+        })
+        break
+      case 'memFull':
+        if (asleepNow) return
+        visit(e.widgetId, () => {
+          wobble(-3.2)
+          kick()
+          remark(t('pet.lines.memFull', { n: e.n }), 0)
+        })
+        break
+      case 'diskFull':
+        if (asleepNow) return
+        visit(e.widgetId, () => {
+          burst('boxes')
+          remark(t('pet.lines.diskFull', { n: e.n }), 0)
+        })
+        break
+      case 'pomodoro':
+        if (e.phase === 'focus') {
+          lastLine.current = 0
+          say(t('pet.lines.focus'))
+        } else if (!asleepNow) {
+          wobble(2.4) // a big stretch
+          kick()
+          lastLine.current = 0
+          remark(t('pet.lines.breakTime', { name }), 0)
+        }
+        break
+      case 'hour':
+        if (!asleepNow && Math.random() < 0.3) {
+          wobble(-1)
+          kick()
+          remark(t('pet.lines.hour', { h: e.h % 12 || 12 }))
+        }
+        break
+    }
+  }
+  useEffect(() => {
+    const off = onPebbleEvent((e) => react.current(e))
+    return () => {
+      off()
+    }
+  }, [])
+
+  // What it's wearing and what's floating around it.
+  const world = usePebbleWorld()
+  useEffect(() => {
+    if (!world.typingAt) return
+    setReading(true)
+    const id = window.setTimeout(() => setReading(false), 6000)
+    return () => window.clearTimeout(id)
+  }, [world.typingAt])
+  const searching = useRecent(world.searchingAt, 5000)
+  const drawing = useRecent(world.drawingAt, 4000)
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
+  const wx = world.weather
+  const code = wx?.code ?? -1
+  const cold = !!wx && (wx.tempC <= 8 || (code >= 71 && code <= 86))
+  const snowy = code >= 71 && code <= 86
+  const rainy = (code >= 51 && code <= 67) || (code >= 80 && code <= 82)
+  const stormy = code >= 95
+  const hot = !!wx && wx.tempC >= 29 && wx.isDay
+  const windy = !!wx && wx.windKmh >= 30
+  const hr = now.getHours()
+  const night = hr >= 22 || hr < 6
+  const month = now.getMonth()
+  const day = now.getDate()
+  const party = Date.now() < partyUntil || (month === 11 && day === 31) || (month === 0 && day === 1)
+  const santa = month === 11 && day <= 26
+  const halloween = month === 9 && day === 31
+  const md = `${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  const birthday = !!widget.birthday && widget.birthday === md
+  rainyRef.current = rainy || stormy
+  const sleepingNow = mood === 'sleep'
+  const vibing = (world.playing || !!preview?.vibe) && !sleepingNow && mood !== 'held'
+  const gearOn = widget.gear !== false
+  gearRef.current = gearOn
+  const baseGear: Gear = !gearOn
+    ? NO_GEAR
+    : {
+        head: party || birthday ? 'party' : world.focus ? 'headband' : sleepingNow && night ? 'nightcap' : halloween ? 'pumpkin' : santa ? 'santa' : cold ? 'beanie' : null,
+        face: (hot || Date.now() < sunUntil) && !sleepingNow ? 'sunglasses' : reading && !sleepingNow ? 'glasses' : null,
+        hand: sleepingNow
+          ? null
+          : rainy || stormy
+            ? 'umbrella'
+            : drawing
+              ? 'crayon'
+              : searching
+                ? 'magnifier'
+                : world.keepAwake
+                  ? 'coffee'
+                  : hot
+                    ? 'fan'
+                    : night
+                      ? 'lantern'
+                      : null,
+        headphones: vibing,
+        scarf: cold || windy,
+        windy,
+      }
+  // never mutate NO_GEAR: a preview is layered on a fresh copy
+  const gear: Gear = preview ? { ...baseGear, ...preview.gear } : baseGear
+  const loops: FxLoop[] = []
+  if (preview) for (const l of preview.loops) if (!loops.includes(l)) loops.push(l)
+  if (gearOn && vibing) loops.push('notes')
+  if (gearOn && aware && world.sys && (world.sys.cpu >= 85 || hot)) loops.push('sweat')
+  if (gearOn && aware && world.sys?.gpuTemp && world.sys.gpuTemp >= 83) loops.push('steam')
+  if (gearOn && snowy) loops.push('snow')
+  else if (gearOn && (rainy || stormy)) loops.push('rain')
+  if (gearOn && cold && !snowy && !sleepingNow) loops.push('breath')
+
+  // Wind: lean into it. Cold or a storm: a shiver now and then.
+  useEffect(() => {
+    lean.current = gearOn && windy ? -7 : 0
+    kick()
+  }, [gearOn, windy, kick])
+  useEffect(() => {
+    if (!gearOn || !(cold || stormy)) return
+    const id = window.setInterval(() => {
+      if (phase.current !== 'ground' || moodRef.current === 'sleep') return
+      wobble(stormy ? -1.6 : -0.7)
+      kick()
+      if (stormy && Math.random() < 0.15) remark(t('pet.lines.storm'), 120_000)
+    }, stormy ? 2600 : 5200)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gearOn, cold, stormy, kick, remark])
+
+  // A word about the weather when it changes into something notable.
+  const lastSky = useRef('')
+  useEffect(() => {
+    const sky = stormy ? 'storm' : snowy ? 'snow' : rainy ? 'rain' : hot ? 'hot' : cold ? 'cold' : windy ? 'windy' : ''
+    if (sky && lastSky.current && sky !== lastSky.current) remark(t(`pet.lines.${sky}`, { temp: Math.round(wx?.tempC ?? 0) }), 60_000)
+    if (sky) lastSky.current = sky
+    else lastSky.current = 'calm'
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stormy, snowy, rainy, hot, cold, windy])
+
+  // Music starting / stopping.
+  const wasPlaying = useRef(world.playing)
+  useEffect(() => {
+    if (world.playing && !wasPlaying.current && Math.random() < 0.5) remark(t('pet.lines.vibe'), 90_000)
+    if (!world.playing && wasPlaying.current && moodRef.current !== 'sleep' && Math.random() < 0.4) remark(t('pet.lines.musicStop'), 90_000)
+    wasPlaying.current = world.playing
+  }, [world.playing, remark, t])
+
+  // Late at night, once: a sleepy nudge.
+  useEffect(() => {
+    if (!aware || hr < 0 || hr >= 4 || moodRef.current === 'sleep') return
+    if (hr >= 1 && Math.random() < 0.5) remark(t('pet.lines.lateNight', { name }), 3 * 60 * 60_000)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hr])
+
+  // Eyes follow your cursor while it's resting.
+  useEffect(() => {
+    let raf = 0
+    const onMove = (e: globalThis.MouseEvent) => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const cx = pos.current.x + PET_SIZE / 2
+        const dx = e.clientX - cx
+        const g = Math.abs(dx) < 30 || Math.abs(dx) > 700 ? 0 : Math.sign(dx) * (Math.abs(dx) > 200 ? 1 : 0.5)
+        setGaze((cur) => (cur === g ? cur : g))
+      })
+    }
+    window.addEventListener('mousemove', onMove, { passive: true })
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  // Petting: wiggle the cursor back and forth over it.
+  const pet = useRef({ dir: 0, x: 0, flips: 0, at: 0, cool: 0 })
+  const onHoverMove = (e: { clientX: number }) => {
+    if (grab.current) return
+    const p = pet.current
+    const now2 = performance.now()
+    const d = Math.sign(e.clientX - p.x)
+    if (d && p.dir && d !== p.dir) {
+      p.flips = now2 - p.at < 500 ? p.flips + 1 : 1
+      p.at = now2
+      if (p.flips >= 4 && now2 > p.cool && moodRef.current !== 'sleep') {
+        p.flips = 0
+        p.cool = now2 + 3000
+        setBlush(true)
+        window.setTimeout(() => setBlush(false), 2200)
+        cheer()
+        saveBrain({ affection: Math.min(100, brainRef.current.affection + 1) })
+        if (Math.random() < 0.4) say(t('pet.lines.petted', { name }))
+      }
+    }
+    if (d) p.dir = d
+    p.x = e.clientX
+  }
+
+  // Two pebbles meeting say hi.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (phase.current !== 'ground' || moodRef.current !== 'idle') return
+      const me = pos.current
+      const other = (useCanvasStore.getState().widgets as Widget[]).find(
+        (w) => w.type === 'pet' && w.id !== widget.id && (w as PetWidget).petName && Math.abs(w.x - me.x) < 80 && Math.abs(w.y - me.y) < 24,
+      )
+      if (!other || Math.random() > 0.35) return
+      setFacing(other.x > me.x ? 1 : -1)
+      burst('wave')
+      cheer()
+      remark(t('pet.lines.friend', { name: (other as PetWidget).petName }), 120_000)
+    }, 5000)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [widget.id])
+
+  // Little moments that just happen: a sneeze in the cold, catching a
+  // snowflake, a lightning startle, the hiccups, boredom when you're away a bit.
+  const cond = useRef({ cold: false, snowy: false, stormy: false })
+  cond.current = { cold: gearOn && cold, snowy: gearOn && snowy, stormy: gearOn && stormy }
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (phase.current !== 'ground' || moodRef.current !== 'idle' || usePebbleWorld.getState().focus) return
+      const c = cond.current
+      const r = Math.random()
+      if (c.stormy && r < 0.18) {
+        burst('flash')
+        setStartledUntil(Date.now() + 1400)
+        wobble(-2.2)
+        kick()
+      } else if (c.snowy && r < 0.2) {
+        setLookUp(true)
+        planHop(0, -380, 1, 0.05)
+        kick()
+        window.setTimeout(() => {
+          setLookUp(false)
+          burst('sparkles')
+        }, 900)
+      } else if (c.cold && r < 0.05) {
+        say(t('pet.lines.achoo'))
+        wobble(2.8)
+        tilt.current.v += 260
+        kick()
+      } else if (r < 0.006) {
+        // the hiccups: three little jolts
+        ;[0, 1, 2].forEach((i) =>
+          window.setTimeout(() => {
+            if (phase.current !== 'ground') return
+            planHop(0, -240, 0.6, 0.02)
+            kick()
+            if (i === 0) say(t('pet.lines.hic'))
+          }, i * 900),
+        )
+      }
+    }, 7000)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Bored: you're at the PC but haven't touched it for a couple of minutes.
+  useEffect(() => {
+    if (!aware) return
+    const id = window.setInterval(async () => {
+      if (moodRef.current !== 'idle' || !isTauri()) return
+      const idle = await getIdleMs().catch(() => 0)
+      if (idle > 150_000 && idle < AWAY_MS && Math.random() < 0.25) {
+        setGaze(-1)
+        window.setTimeout(() => setGaze(1), 900)
+        window.setTimeout(() => setGaze(0), 1800)
+        remark(t('pet.lines.bored', { name }), 10 * 60_000)
+      }
+    }, 30_000)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aware])
+
+  // Special days and moments, once each (remembered in its brain).
+  useEffect(() => {
+    const date = todayKey(now)
+    const had = brainRef.current.specials ?? []
+    const dow = now.getDay()
+    const moments: [string, string, FxBurst][] = []
+    if (birthday) moments.push(['birthday', 'pet.lines.birthday', 'cake'])
+    if (month === 1 && day === 14) moments.push(['valentine', 'pet.lines.valentine', 'loveRain'])
+    if (halloween) moments.push(['halloween', 'pet.lines.halloween', 'sparkles'])
+    if (month === 0 && day === 1) moments.push(['newyear', 'pet.lines.newYear', 'sparkles'])
+    if (month === 11 && day === 25) moments.push(['christmas', 'pet.lines.christmas', 'sparkles'])
+    if (dow === 5 && hr >= 17) moments.push(['weekend', 'pet.lines.weekend', 'confetti'])
+    if (dow === 1 && hr >= 6 && hr < 11) moments.push(['monday', 'pet.lines.monday', 'drop'])
+    if (hr === 0 && now.getMinutes() < 10) moments.push(['newday', 'pet.lines.newDay', 'sparkles'])
+    const todo = moments.find(([k]) => !had.includes(`${k}:${date}`))
+    if (!todo) return
+    const [k, line, fx] = todo
+    saveBrain({ specials: [...had.slice(-12), `${k}:${date}`] })
+    const id = window.setTimeout(() => {
+      burst(fx)
+      if (fx === 'confetti' || fx === 'cake') cheer(fx === 'cake')
+      say(t(line, { name }))
+    }, 2400)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hr, day])
+
   // A happy little hop straight up, with hearts.
   const wake = () => {
     if (phase.current !== 'ground') return
@@ -673,6 +1237,18 @@ export function FreePet({ widget }: { widget: PetWidget }) {
       kick()
     }
     dragTarget.current = { x: e.clientX - g.ox, y: e.clientY - g.oy }
+    // shaking it back and forth makes it dizzy
+    const sh = shake.current
+    const d = Math.sign(e.clientX - sh.x)
+    if (Math.abs(e.clientX - sh.x) > 6) {
+      if (d && sh.dir && d !== sh.dir) {
+        const t2 = performance.now()
+        sh.flips = t2 - sh.at < 350 ? sh.flips + 1 : 1
+        sh.at = t2
+      }
+      sh.dir = d
+      sh.x = e.clientX
+    }
   }
 
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -709,6 +1285,9 @@ export function FreePet({ widget }: { widget: PetWidget }) {
     soft.current = false
     setMood('air')
     if (Math.abs(v.x) > 30) setFacing(v.x > 0 ? 1 : -1)
+    // a hard throw or a good shake: it lands dizzy
+    if (sp > 2300 || shake.current.flips >= 6) dizzyNext.current = true
+    shake.current = { dir: 0, x: 0, flips: 0, at: 0 }
     if (sp > 1400 && Math.random() < 0.6) say(t('pet.lines.wee'))
     kick()
   }
@@ -723,11 +1302,16 @@ export function FreePet({ widget }: { widget: PetWidget }) {
   const asleep = mood === 'sleep'
   const happy = mood === 'happy'
   const held = mood === 'held'
-  const shownEyes: Eyes = asleep ? 'closed' : happy ? 'happy' : held ? 'wide' : eyes
-  const mouth: Mouth = asleep ? 'sleep' : happy ? 'open' : held || mood === 'air' ? 'o' : 'smile'
-  // The face slides toward where it's heading.
-  const look = mood === 'walk' || mood === 'air' || mood === 'crouch' ? facing * 0.8 : 0
-  const breathing = mood === 'idle' || asleep
+  const droopy = Date.now() < droopUntil && !world.sys?.charging
+  const dizzy = Date.now() < dizzyUntil
+  const startled = Date.now() < startledUntil
+  const shownEyes: Eyes = asleep ? 'closed' : dizzy ? 'dizzy' : happy ? 'happy' : held || startled || (gearOn && stormy) ? 'wide' : lookUp ? 'open' : vibing && mood === 'idle' ? 'happy' : eyes
+  const mouth: Mouth = asleep ? 'sleep' : happy ? 'open' : held || mood === 'air' || lookUp || startled || dizzy ? 'o' : droopy ? 'frown' : 'smile'
+  // The face slides toward where it's heading, or toward your cursor.
+  const look = mood === 'walk' || mood === 'air' || mood === 'crouch' ? facing * 0.8 : mood === 'idle' ? gaze * 0.7 : 0
+  const breathing = (mood === 'idle' && !vibing) || asleep
+  // Vibing to music: a bob on the beat and a little side-to-side sway.
+  const bobbing = vibing && (mood === 'idle' || mood === 'walk')
 
   return (
     <>
@@ -744,7 +1328,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
           marginLeft: -PET_SIZE * 0.33,
           marginTop: -3,
           background: 'radial-gradient(closest-side, rgba(0,0,0,0.28), rgba(0,0,0,0))',
-          zIndex: 8999,
+          zIndex: 4979,
         }}
       />
       {dust.map((d) => (
@@ -760,7 +1344,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
           y: py,
           width: PET_SIZE,
           height: PET_SIZE,
-          zIndex: 9001,
+          zIndex: 4981,
           cursor: held ? 'grabbing' : 'grab',
           touchAction: 'none',
         }}
@@ -772,6 +1356,7 @@ export function FreePet({ widget }: { widget: PetWidget }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onContextMenu={onContextMenu}
+        onMouseMove={onHoverMove}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <AnimatePresence>
@@ -795,19 +1380,39 @@ export function FreePet({ widget }: { widget: PetWidget }) {
         </AnimatePresence>
         <AnimatePresence>{asleep && <motion.div key="z" exit={{ opacity: 0 }}><Zzz /></motion.div>}</AnimatePresence>
         <AnimatePresence>{hearts > 0 && happy && <Hearts key={hearts} />}</AnimatePresence>
+        {[...new Set(loops)].map((k) => (
+          <FxLoopLayer key={k} kind={k} />
+        ))}
+        {bursts.map((b) => (
+          <FxBurstLayer key={b.id} kind={b.kind} />
+        ))}
 
         {/* rotation spring */}
         <motion.div className="h-full w-full" style={{ rotate: rot, originY: 0.62 }}>
           {/* jelly squash & stretch, anchored at the base */}
           <motion.div className="h-full w-full" style={{ scaleX: sqX, scaleY: sqY, originY: 0.93 }}>
-            {/* gentle breathing only while resting; everything else is physics */}
+            {/* music: sway side to side */}
             <motion.div
               className="h-full w-full"
               style={{ originY: 0.93 }}
-              animate={breathing ? { scaleY: [1, asleep ? 0.96 : 1.02, 1], scaleX: [1, asleep ? 1.03 : 0.99, 1] } : { scaleY: 1, scaleX: 1 }}
-              transition={breathing ? { duration: asleep ? 3.6 : 2.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+              animate={bobbing ? { rotate: [-5, 5, -5] } : { rotate: 0 }}
+              transition={bobbing ? { duration: 1.1, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}
             >
-              <PetArt color={widget.accent || DEFAULT_PET_COLOR} eyes={shownEyes} mouth={mouth} look={look} glow={widget.glow === true} />
+              {/* breathing while resting, a bob on the beat while vibing; everything else is physics */}
+              <motion.div
+                className="h-full w-full"
+                style={{ originY: 0.93 }}
+                animate={
+                  bobbing
+                    ? { scaleY: [1, 0.9, 1.04, 1], scaleX: [1, 1.08, 0.97, 1], y: [0, 1, -2, 0] }
+                    : breathing
+                      ? { scaleY: [1, asleep ? 0.96 : droopy ? 0.97 : 1.02, 1], scaleX: [1, asleep ? 1.03 : 0.99, 1], y: 0 }
+                      : { scaleY: 1, scaleX: 1, y: 0 }
+                }
+                transition={bobbing ? { duration: 0.55, repeat: Infinity, ease: 'easeInOut' } : breathing ? { duration: asleep || droopy ? 3.6 : 2.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+              >
+                <PetArt color={tint ?? (widget.accent || DEFAULT_PET_COLOR)} eyes={shownEyes} mouth={mouth} look={look} glow={widget.glow === true} gear={gear} blush={blush} />
+              </motion.div>
             </motion.div>
           </motion.div>
         </motion.div>

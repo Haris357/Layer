@@ -37,7 +37,7 @@ const ALL_STEPS: TourStep[] = [
   { id: 'reset', target: 'reset' },
   { id: 'spaces', target: 'spaces' },
   { id: 'notifications', target: 'notifications' },
-  { id: 'settings', target: 'settings' },
+  { id: 'settings', target: 'hub' },
   { id: 'hotkey', Visual: HotkeyVisual },
   { id: 'shortcuts', Visual: ShortcutsVisual },
   { id: 'screensaver', Visual: ScreensaverVisual },

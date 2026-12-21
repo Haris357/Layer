@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 type ThemePref = 'light' | 'dark' | 'system'
+// The look of the whole app (see index.css [data-skin]); light/dark sits inside it.
+export type Skin = 'classic' | 'glass'
 export type ScreensaverTheme = 'ambient' | 'minimal' | 'quote'
 
 // The remappable/disable-able secondary global shortcuts. The main edit-mode
@@ -33,11 +35,16 @@ interface SettingsState {
   // on boot; the Settings picker drives changes via lib/i18n's changeLanguage.
   language: string
   theme: ThemePref
+  skin: Skin
   autostartInit: boolean
   screensaverEnabled: boolean
   screensaverTheme: ScreensaverTheme
   wallpaperAccent: boolean
   hotCorner: boolean
+  // Peek (Ctrl+Shift+`): false = hold to float above apps, true = press to toggle.
+  peekToggle: boolean
+  // Translucent taskbar look, applied through TranslucentTB.
+  taskbarMode: 'off' | 'clear' | 'blur' | 'acrylic'
   // The small Layer pill peeking from the top edge. Off = fully hidden until
   // you hover the top-centre of the screen (or use the hotkey / tray).
   showNub: boolean
@@ -65,11 +72,14 @@ interface SettingsState {
   setMonitorSpace: (signature: string, spaceId: string) => void
   setLanguage: (value: string) => void
   setTheme: (theme: ThemePref) => void
+  setSkin: (skin: Skin) => void
   setAutostartInit: (value: boolean) => void
   setScreensaverEnabled: (value: boolean) => void
   setScreensaverTheme: (value: ScreensaverTheme) => void
   setWallpaperAccent: (value: boolean) => void
   setHotCorner: (value: boolean) => void
+  setPeekToggle: (value: boolean) => void
+  setTaskbarMode: (mode: 'off' | 'clear' | 'blur' | 'acrylic') => void
   setShowNub: (value: boolean) => void
   setUiScale: (value: number) => void
   setUiMonitor: (value: number) => void
@@ -97,11 +107,14 @@ export const useSettingsStore = create<SettingsState>()(
       monitorSpaceMap: {},
       language: 'en',
       theme: 'system',
+      skin: 'classic',
       autostartInit: false,
       screensaverEnabled: false,
       screensaverTheme: 'ambient',
       wallpaperAccent: false,
       hotCorner: false,
+      peekToggle: false,
+      taskbarMode: 'off',
       showNub: true,
       uiScale: 1,
       uiMonitor: -1,
@@ -128,12 +141,15 @@ export const useSettingsStore = create<SettingsState>()(
         })),
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
+      setSkin: (skin) => set({ skin }),
       setAutostartInit: (autostartInit) => set({ autostartInit }),
       setScreensaverEnabled: (screensaverEnabled) =>
         set({ screensaverEnabled }),
       setScreensaverTheme: (screensaverTheme) => set({ screensaverTheme }),
       setWallpaperAccent: (wallpaperAccent) => set({ wallpaperAccent }),
       setHotCorner: (hotCorner) => set({ hotCorner }),
+      setPeekToggle: (peekToggle) => set({ peekToggle }),
+      setTaskbarMode: (taskbarMode) => set({ taskbarMode }),
       setShowNub: (showNub) => set({ showNub }),
       setUiScale: (uiScale) => set({ uiScale }),
       setUiMonitor: (uiMonitor) => set({ uiMonitor }),
@@ -155,6 +171,8 @@ export const useSettingsStore = create<SettingsState>()(
         return {
           ...current,
           ...p,
+          // styles that were removed fall back to Classic
+          skin: p.skin === 'glass' ? 'glass' : 'classic',
           secondaryShortcuts: {
             ...current.secondaryShortcuts,
             ...(p.secondaryShortcuts ?? {}),

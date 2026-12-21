@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useAnchorMonitor } from '../store/monitorStore'
+import { useAnchorMonitor, useMonitorStore } from '../store/monitorStore'
 
 // Positions its children within the primary monitor's rectangle, so overlays
 // (modals, palettes) open on a real screen instead of the empty gap that can
@@ -9,12 +9,18 @@ export function MonitorLayer({
   children,
   align = 'center',
   className = '',
+  at,
 }: {
   children: ReactNode
   align?: 'center' | 'start'
   className?: string
+  // Open on the monitor containing this point (e.g. where a widget was
+  // clicked) instead of the primary one.
+  at?: { x: number; y: number } | null
 }) {
-  const primary = useAnchorMonitor()
+  const anchor = useAnchorMonitor()
+  const work = useMonitorStore((s) => s.work)
+  const primary = (at && work.find((m) => at.x >= m.x && at.x < m.x + m.w && at.y >= m.y && at.y < m.y + m.h)) || anchor
   return (
     <div
       className={`absolute flex justify-center ${

@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
-import { Bug, CalendarRange, CircuitBoard, Clipboard, CloudSun, Hand, Keyboard, Monitor, MousePointer2, PanelTopOpen, PenTool, Scaling, Shapes, Sparkles } from 'lucide-react'
+import { AppWindow, Bug, CalendarRange, Grid3x3, Pin, Settings as SettingsIcon, CircuitBoard, Clipboard, CloudSun, Hand, Keyboard, Monitor, MousePointer2, PanelTopOpen, PenTool, Scaling, Shapes, Sparkles } from 'lucide-react'
 import type { TourStep } from '../tour/Tour'
 import { DoneVisual } from '../tour/TourVisuals'
 import { InsightsVisual, MergedVisual, NewIntroVisual, PebblesVisual, PullVisual, StaysVisual } from './visuals'
+import { ClockGridVisual, GlassVisual, More113Visual, PebblesGearVisual, PeekVisual, SettingsHubVisual, TaskbarVisual } from './visuals1130'
 import { BoardVisual, ClipVisual, MoreVisual, PointerVisual, QuickPasteVisual, WeatherVisual } from './visuals1121'
 
 // "What's new" content, one entry per release (newest first). Adding the next
@@ -24,6 +25,30 @@ export interface ReleaseInfo {
 const SITE = 'https://layer-desktop.vercel.app'
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    version: '1.13',
+    key: 'v113',
+    notes: [
+      { id: 'glass', icon: Sparkles },
+      { id: 'pebbles', icon: Shapes },
+      { id: 'settings', icon: SettingsIcon },
+      { id: 'clockgrid', icon: Grid3x3 },
+      { id: 'taskbar', icon: AppWindow },
+      { id: 'peek', icon: Pin },
+      { id: 'fixes', icon: Bug },
+    ],
+    tour: [
+      { id: 'intro', Visual: () => <NewIntroVisual version="1.13" /> },
+      { id: 'glass', Visual: GlassVisual },
+      { id: 'pebbles', Visual: PebblesGearVisual },
+      { id: 'settings', Visual: SettingsHubVisual },
+      { id: 'clockgrid', Visual: ClockGridVisual },
+      { id: 'taskbar', Visual: TaskbarVisual },
+      { id: 'peek', Visual: PeekVisual },
+      { id: 'more', Visual: More113Visual },
+      { id: 'done', Visual: DoneVisual },
+    ],
+  },
   {
     version: '1.12.1',
     key: 'v1121',

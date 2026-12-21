@@ -17,6 +17,7 @@ import { Tooltip } from '../Tooltip'
 import { fireConfetti } from '../../lib/confetti'
 import { playSfx } from '../../lib/sfx'
 import type { WidgetDefinition } from '../../lib/widgetRegistry'
+import { sharePomodoro } from './pet/pebbleWorld'
 
 type Phase = 'focus' | 'short' | 'long'
 
@@ -68,13 +69,12 @@ function PomodoroRenderer({ widget }: { widget: PomodoroWidgetType }) {
   const [cycleIndex, setCycleIndex] = useState(0)
   const [remaining, setRemaining] = useState(() => phaseDuration('focus'))
   const [running, setRunning] = useState(false)
+  // Desktop Pebbles put on a focus headband and stay quiet during focus.
+  useEffect(() => sharePomodoro(running, phase), [running, phase])
   // Wall-clock anchor (timestamp the phase reaches zero). The display reads
   // from this instead of decrementing a counter, so the countdown stays
   // accurate even if the interval is throttled while the widget is occluded.
   const endRef = useRef<number | null>(null)
-
-  // Prevent repeated phase transitions before local state updates are committed.
-  const transitioningRef = useRef(false)
 
   // Keep `remaining` in sync if the user edits durations while paused.
   const pausedRef = useRef(running)
@@ -110,63 +110,64 @@ function PomodoroRenderer({ widget }: { widget: PomodoroWidgetType }) {
     }
   }, [running])
 
-  // Phase transitions when remaining hits zero.
+  // Phase transitions when remaining hits zero: exactly ONCE per zero
+  // (first fixed by @albertsimonsen in PR #7; hardened further here).
+  //
+  // This used to depend on widget.completedToday and save the new count
+  // before moving to the break. The store update re-rendered the widget at
+  // once, while the phase change was still pending, so the effect saw
+  // remaining = 0 again with a new count and fired again, in a tight loop:
+  // dozens of "Focus session complete" notifications and a frozen app.
+  // Now a latch allows one transition per zero, the phase moves on first,
+  // and everything else is read through refs, not effect dependencies.
+  const latest = useRef({ widget, running, cycleIndex })
+  latest.current = { widget, running, cycleIndex }
+  const firedRef = useRef(false)
   useEffect(() => {
     if (remaining > 0) {
-      transitioningRef.current = false
+      firedRef.current = false
       return
     }
-
-    if (transitioningRef.current) return
-
-    transitioningRef.current = true
+    if (firedRef.current) return
+    firedRef.current = true
+    const { widget: w, running: isRunning, cycleIndex: cycle } = latest.current
     if (phase === 'focus') {
-      const nextCycle = cycleIndex + 1
-      setCycleIndex(nextCycle)
-      const isLong = nextCycle % widget.cyclesUntilLong === 0
+      const nextCycle = cycle + 1
+      const isLong = nextCycle % Math.max(1, w.cyclesUntilLong) === 0
       const nextPhase: Phase = isLong ? 'long' : 'short'
-      const newCount = (widget.completedToday ?? 0) + 1
-      updateWidget(widget.id, {
-        completedToday: newCount,
-        statsDate: dayKey(),
-      })
-      notify({
-        kind: 'timer',
-        title: 'Focus session complete ✦',
-        body: `${newCount} done today — time for a ${isLong ? 'long' : 'short'} break.`,
-      })
-      useToastStore.getState().showToast({
-        message: `Focus session complete — ${newCount} today 🎉`,
-        icon: 'focus',
-        duration: 6000,
-      })
-      fireConfetti()
-      setPhase(nextPhase)
       const dur = phaseDuration(nextPhase)
+      // Move on first, then the side effects.
+      setCycleIndex(nextCycle)
+      setPhase(nextPhase)
       setRemaining(dur)
-      // Re-anchor so the auto-started break/focus counts from its full length.
-      if (running) endRef.current = Date.now() + dur * 1000
+      // Re-anchor so the auto-started break counts from its full length.
+      if (isRunning) endRef.current = Date.now() + dur * 1000
+      const newCount = (w.completedToday ?? 0) + 1
+      updateWidget(w.id, { completedToday: newCount, statsDate: dayKey() })
+      try {
+        notify({
+          kind: 'timer',
+          title: 'Focus session complete ✦',
+          body: `${newCount} done today — time for a ${isLong ? 'long' : 'short'} break.`,
+          dedupe: `pomodoro-${w.id}-${dayKey()}-${newCount}`,
+        })
+        useToastStore.getState().showToast({ message: `Focus session complete — ${newCount} today 🎉`, icon: 'focus', duration: 6000 })
+        fireConfetti()
+      } catch {
+        /* a failed celebration must never stall the timer */
+      }
     } else {
-      notify({
-        kind: 'timer',
-        title: 'Break over — back to focus',
-      })
-      setPhase('focus')
       const dur = phaseDuration('focus')
+      setPhase('focus')
       setRemaining(dur)
-      if (running) endRef.current = Date.now() + dur * 1000
+      if (isRunning) endRef.current = Date.now() + dur * 1000
+      try {
+        notify({ kind: 'timer', title: 'Break over — back to focus' })
+      } catch {
+        /* ignore */
+      }
     }
-  }, [
-    remaining,
-    phase,
-    running,
-    cycleIndex,
-    widget.cyclesUntilLong,
-    widget.completedToday,
-    widget.id,
-    phaseDuration,
-    updateWidget,
-  ])
+  }, [remaining, phase, phaseDuration, updateWidget])
 
   // Ambient focus sound, tied to the running state.
   const sound = (widget.sound ?? 'none') as AmbientSound

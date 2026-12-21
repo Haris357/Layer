@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { shareWeather } from './pet/pebbleWorld'
 import { WeatherLottie, sceneOf, type Scene } from './weather/WeatherLottie'
 import { Tooltip } from '../Tooltip'
 import { useTranslation } from 'react-i18next'
@@ -71,6 +72,10 @@ function WeatherRenderer({ widget }: { widget: WeatherWidgetType }) {
           wind: Math.round(json.current.wind_speed_10m),
           isDay: json.current.is_day !== 0,
         })
+        // Desktop Pebbles dress for this (always metric for them).
+        const tc = json.current.temperature_2m
+        const ws = json.current.wind_speed_10m
+        shareWeather({ code: json.current.weather_code, tempC: fahrenheit ? ((tc - 32) * 5) / 9 : tc, windKmh: fahrenheit ? ws * 1.609 : ws, isDay: json.current.is_day !== 0 })
         setError(false)
       } catch {
         if (!cancelled) setError(true)

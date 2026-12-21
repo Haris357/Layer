@@ -197,7 +197,7 @@ function ClipboardRenderer({ widget }: { widget: ClipboardWidgetType }) {
       </div>
 
       {/* list */}
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto px-2 pb-2 [scrollbar-width:thin]">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto px-2 pb-2 [scrollbar-width:none]">
         {shown.length === 0 ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--fill-1)] text-[var(--text-tertiary)]">

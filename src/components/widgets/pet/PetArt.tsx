@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { motion } from 'framer-motion'
+import { BodyGearArt, FaceGearArt, NO_GEAR, type Gear } from './PetGear'
 
 export type Eyes = 'open' | 'blink' | 'closed' | 'happy' | 'wide' | 'dizzy'
 export type Mouth = 'smile' | 'open' | 'sleep' | 'o' | 'frown'
@@ -82,6 +83,8 @@ export function PetArt({
   mouth = 'smile',
   look = 0,
   glow = false,
+  gear = NO_GEAR,
+  blush = false,
 }: {
   color?: string
   eyes?: Eyes
@@ -90,6 +93,10 @@ export function PetArt({
   look?: number
   // A soft halo of its own color (off by default; the reference is flat).
   glow?: boolean
+  // Outfit and props (weather, music, focus, special days…).
+  gear?: Gear
+  // Pink cheeks (petted, shy).
+  blush?: boolean
 }) {
   const uid = useId().replace(/:/g, '')
   // Like the reference, the face sits off-center toward the upper right and
@@ -108,13 +115,39 @@ export function PetArt({
           <path d={PEBBLE} fill={color} opacity={0.45} filter={`url(#g${uid})`} />
         </>
       )}
-      <path d={PEBBLE} fill={color} />
+      <defs>
+        <clipPath id={`b${uid}`}>
+          <path d={PEBBLE} />
+        </clipPath>
+        {/* soft volume: light from the upper left, shade toward the lower right */}
+        <radialGradient id={`l${uid}`} cx="0.32" cy="0.26" r="0.62">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`s${uid}`} cx="0.78" cy="0.9" r="0.7">
+          <stop offset="0" stopColor="#1b1433" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#1b1433" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <path d={PEBBLE} fill={color} style={{ transition: 'fill 0.6s ease' }} />
+      <g clipPath={`url(#b${uid})`}>
+        <rect x="0" y="0" width="100" height="100" fill={`url(#s${uid})`} />
+        <rect x="0" y="0" width="100" height="100" fill={`url(#l${uid})`} />
+        {/* a thin rim of reflected light along the lower edge */}
+        <path d="M18 80 C30 94 58 97 78 82" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
       <Sparkle x={30} y={69} s={11} />
       <motion.g initial={false} animate={{ x: fx - 58 }} transition={{ type: 'spring', stiffness: 220, damping: 22 }}>
         <Eye cx={fx - 10.5 - (fx - 58)} cy={fy} eyes={eyes} />
         <Eye cx={fx + 10.5 - (fx - 58)} cy={fy} eyes={eyes} />
         <MouthShape mouth={mouth} cx={56} cy={fy + 9} />
+        <motion.g initial={false} animate={{ opacity: blush ? 0.8 : 0 }} transition={{ duration: 0.35 }}>
+          <ellipse cx={39} cy={fy + 7} rx={5} ry={3} fill="#FF8FAB" />
+          <ellipse cx={77} cy={fy + 7} rx={5} ry={3} fill="#FF8FAB" />
+        </motion.g>
+        <FaceGearArt face={gear.face} />
       </motion.g>
+      <BodyGearArt gear={gear} />
     </svg>
   )
 }

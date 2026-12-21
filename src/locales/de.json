@@ -76,7 +76,9 @@
       "notch": "Notch",
       "sync": "Cloud-Synchronisierung",
       "shortcuts": "Tastenkürzel",
-      "about": "Über"
+      "about": "Über",
+      "pointer": "Mauszeiger",
+      "desktop": "Desktop & Widgets"
     },
     "general": {
       "snapToGrid": "Widgets am Raster ausrichten",
@@ -157,6 +159,69 @@
       "openFolder": "Ordner öffnen",
       "exportFailed": "Export fehlgeschlagen",
       "exportDialogTitle": "Arbeitsfläche als Bild exportieren"
+    },
+    "desc": {
+      "general": "Sprache und wie Layer startet.",
+      "appearance": "Design, Akzentfarbe und Größe der Oberfläche.",
+      "pointer": "Ein klarerer Windows-Mauszeiger. Fahre über eine Kachel, um ihn auszuprobieren.",
+      "desktop": "Wie Widgets einrasten, wie sich die Leiste verhält und welcher Bildschirm genutzt wird.",
+      "screensaver": "Was deine Bildschirme zeigen, wenn du weg bist.",
+      "shortcuts": "Tastenkürzel für die wichtigsten Aktionen.",
+      "about": "Version, Updates und Kontakt."
+    },
+    "groups": {
+      "startup": "Start",
+      "layout": "Anordnung",
+      "toolbar": "Leiste",
+      "displays": "Bildschirme",
+      "danger": "Gefahrenzone",
+      "behaviour": "Verhalten",
+      "updates": "Updates",
+      "links": "Links",
+      "taskbar": "Taskleiste"
+    },
+    "hints": {
+      "startup": "Layer beim Anmelden bei Windows automatisch öffnen.",
+      "theme": "Hell, dunkel oder wie Windows.",
+      "wallpaper": "Übernimmt die Akzentfarbe aus deinem Hintergrundbild.",
+      "snap": "Widgets richten sich beim Ziehen und Skalieren sauber aus.",
+      "nub": "Ein kleiner Griff oben am Bildschirm, der die Leiste öffnet.",
+      "hotCorner": "Maus in die obere linke Ecke bewegen, um Bereiche zu wechseln.",
+      "reset": "Entfernt alle Widgets aus „{{name}}“. Kann nicht rückgängig gemacht werden."
+    },
+    "skins": {
+      "title": "Stil",
+      "classic": {
+        "name": "Klassisch",
+        "desc": "Der ursprüngliche Layer-Look"
+      },
+      "glass": {
+        "name": "Liquid Glass",
+        "desc": "Klares Milchglas"
+      }
+    },
+    "peek": {
+      "label": "Peek",
+      "hold": "Halten",
+      "toggle": "Umschalten",
+      "holdHint": "Tasten halten, um Layer über deine Apps zu holen; loslassen schickt es zurück.",
+      "toggleHint": "Einmal drücken hält Layer über allen Apps, erneut drücken schickt es zurück auf den Desktop.",
+      "pinned": "Layer bleibt über deinen Apps",
+      "unpinned": "Layer ist wieder auf dem Desktop"
+    },
+    "taskbar": {
+      "label": "Transparente Taskleiste",
+      "hint": "Macht die Windows-Taskleiste durchsichtig. Wirkt sofort.",
+      "needs": "Benötigt TranslucentTB, ein kostenloses Open-Source-Tool. Layer kann es für dich installieren.",
+      "install": "TranslucentTB installieren",
+      "installing": "Wird installiert…",
+      "installFailed": "TranslucentTB konnte nicht installiert werden. Prüfe winget oder installiere es aus dem Microsoft Store.",
+      "failed": "Taskleiste konnte nicht geändert werden. Läuft TranslucentTB?",
+      "off": "Aus",
+      "clear": "Klar",
+      "blur": "Unschärfe",
+      "acrylic": "Acryl",
+      "credit": "Der Taskleisten-Effekt stammt von"
     }
   },
   "note": {
@@ -684,7 +749,50 @@
       "again": "Nochmal! Nochmal!",
       "wee": "Juhuuu!",
       "ouch": "Autsch!",
-      "held": "Hey, lass mich runter!"
+      "held": "Hey, lass mich runter!",
+      "vibe": "das ist ein Ohrwurm 🎶",
+      "musicStop": "hä? wo ist die Musik hin?",
+      "cold": "brrr, {{temp}}° draußen 🧣",
+      "snow": "Schnee! ❄️",
+      "rain": "gut, dass ich einen Schirm dabeihab ☔",
+      "storm": "iiih! ⛈️",
+      "hot": "heute ist es heiß 😎",
+      "windy": "hui, ist das windig! 🌬️",
+      "cpuHot": "puh… CPU bei {{n}}% 🥵",
+      "gpuHot": "GPU bei {{n}}°C, darauf brät ein Ei 🍳",
+      "memFull": "so… eng… RAM bei {{n}}% 😵",
+      "diskFull": "Speicher zu {{n}}% voll 📦 mal aufräumen?",
+      "batteryLow": "Akku bei {{n}}%… füttere mich 🔌",
+      "plugged": "ahh, Strom! ⚡",
+      "taskDone": "stark! ✅",
+      "allDone": "alles erledigt! du rockst, {{name}} 🏆",
+      "countdownDone": "es ist so weit! 🎉 {{label}}",
+      "eventSoon": "{{title}} in 10 Minuten 👀",
+      "focus": "Fokusmodus. Ich bin leise 🤫",
+      "breakTime": "Pause, {{name}}! streck dich mit mir ☕",
+      "hour": "es ist {{h}} Uhr ⏰",
+      "lateNight": "es ist spät, {{name}}… ins Bett? 😴",
+      "petted": "hihi, das kitzelt 💗",
+      "friend": "oh, hallo {{name}}! 👋",
+      "newYear": "frohes neues Jahr, {{name}}! 🎆",
+      "christmas": "frohe Weihnachten, {{name}}! 🎄",
+      "dizzy": "huch… alles dreht sich 😵‍💫",
+      "loud": "zu laut! 🔊",
+      "mute": "pssst… 🤫",
+      "lightMode": "ah, so hell! 😎",
+      "darkMode": "ahh, gemütlich 🌙",
+      "camera": "oh, hallo Kamera! 👋",
+      "newWidget": "oh, etwas Neues! ✨",
+      "whoa": "huch!",
+      "achoo": "hatschi! 🤧",
+      "hic": "hicks!",
+      "bored": "langweilig… spielst du mit mir, {{name}}? 🥱",
+      "birthday": "alles Gute zum Geburtstag, {{name}}! 🎂",
+      "valentine": "schönen Valentinstag, {{name}} 💗",
+      "halloween": "fröhliches Halloween! 🎃",
+      "weekend": "Wochenende! 🎉",
+      "monday": "schon wieder Montag… ☕",
+      "newDay": "ein ganz neuer Tag ✨"
     },
     "settings": {
       "name": "Name des Kiesels",
@@ -695,7 +803,53 @@
       "age_other": "Seit {{count}} Tagen zusammen",
       "bedtime": "Deinen Feierabend gelernt: ~{{h}}",
       "learning": "Lernt noch deinen Tagesablauf…",
-      "glow": "Leuchten"
+      "glow": "Leuchten",
+      "gear": "Outfits & Requisiten",
+      "aware": "Reagiert auf deinen PC",
+      "birthday": "Geburtstag"
+    },
+    "try": {
+      "outfits": "Outfit ausprobieren",
+      "moments": "Moment ausprobieren",
+      "music": "Musik genießen",
+      "cold": "Kalter Tag",
+      "snow": "Schnee",
+      "rain": "Regen",
+      "hot": "Heißer Tag",
+      "windy": "Windig",
+      "focus": "Fokus-Sitzung",
+      "glasses": "Lesen",
+      "coffee": "Kaffee",
+      "magnifier": "Suchen",
+      "crayon": "Zeichnen",
+      "nightcap": "Späte Nacht",
+      "santa": "Weihnachtsmütze",
+      "party": "Partyhut",
+      "pumpkin": "Halloween",
+      "gpu": "Heiße GPU",
+      "confetti": "Aufgabe erledigt",
+      "trophy": "Alles erledigt",
+      "pet": "Streicheln",
+      "dizzy": "Schwindelig",
+      "spin": "Neues Lied",
+      "tint": "Farbe kopiert",
+      "sneeze": "Niesen",
+      "hiccup": "Schluckauf",
+      "lightning": "Blitz",
+      "snowflake": "Schneeflocke fangen",
+      "splash": "Pfützenplatscher",
+      "loud": "Zu laut",
+      "bolt": "Angesteckt",
+      "egg": "GPU-Spiegelei",
+      "boxes": "Speicher voll",
+      "paper": "Text kopiert",
+      "camera": "Bild kopiert",
+      "wave": "Hallo sagen",
+      "bang": "Benachrichtigung",
+      "cake": "Geburtstag",
+      "loveRain": "Valentinstag",
+      "sparkles": "Funkeln",
+      "title": "Animationen ausprobieren"
     }
   },
   "converter": {
@@ -937,7 +1091,7 @@
       },
       "settings": {
         "title": "Einstellungen",
-        "body": "Designs, Sprache, Autostart, Tastenkürzel und mehr. Diese Tour kannst du jederzeit unter Einstellungen → Über erneut ansehen."
+        "body": "Designs, Sprache, Autostart, Tastenkürzel und mehr – alles im Layer Hub. Du kannst diese Tour jederzeit unter Einstellungen → Info erneut starten."
       },
       "hotkey": {
         "title": "Eine Taste genügt",
@@ -1125,7 +1279,8 @@
       "analog": "Analog",
       "digital": "Digital",
       "display": "Anzeige",
-      "world": "Weltuhr"
+      "world": "Weltuhr",
+      "grid": "Uhr aus Uhren"
     },
     "calendar": {
       "calendar": "Kalender",
@@ -1313,6 +1468,56 @@
         "done": {
           "title": "Das ist 1.12.1!",
           "body": "Viel Spaß. Diese Notizen findest du unter Einstellungen → Info."
+        }
+      }
+    },
+    "v113": {
+      "headline": "Liquid Glass, lebhaftere Pebbles und klarere Einstellungen",
+      "notes": {
+        "glass": "Liquid Glass: Widgets aus Milchglas mit deinem Hintergrund unscharf dahinter. Einstellungen → Darstellung.",
+        "pebbles": "Pebbles reagieren auf Musik, Wetter, CPU, Aufgaben und mehr – mit neuen Outfits und Effekten.",
+        "settings": "Die Einstellungen sind jetzt im Layer Hub, mit klaren Bereichen und aufgeräumtem Layout.",
+        "clockgrid": "Uhr aus Uhren: ein neuer Uhrstil aus 24 kleinen Uhren, die sich zur Uhrzeit drehen.",
+        "taskbar": "Transparente Taskleiste: Klar, Unschärfe oder Acryl, über TranslucentTB. Einstellungen → Desktop & Widgets.",
+        "peek": "Peek lässt sich jetzt umschalten: Strg+Umschalt+` einmal drücken hält Layer über deinen Apps.",
+        "fixes": "Fehlerbehebungen: Pomodoro-Schleife, Kalender-Pop-ups auf mehreren Bildschirmen, Akzent bei Diashow-Hintergründen, Umrechner-Ausfälle, keine Scrollleisten mehr."
+      },
+      "tour": {
+        "intro": {
+          "title": "Willkommen bei Layer 1.13",
+          "body": "Ein kurzer Blick auf die Neuerungen. Unter einer Minute."
+        },
+        "glass": {
+          "title": "Liquid Glass",
+          "body": "Aktiviere es unter Einstellungen → Darstellung. Deine Widgets werden zu Milchglas über deinem Hintergrund."
+        },
+        "pebbles": {
+          "title": "Pebbles werden lebendig",
+          "body": "Dein Pebble reagiert jetzt auf Musik, Wetter, deinen PC und deinen Tag – mit passenden Outfits."
+        },
+        "settings": {
+          "title": "Einstellungen im Hub",
+          "body": "Öffne den Hub und wähle Einstellungen. Jede Option hat jetzt ihren eigenen Bereich."
+        },
+        "clockgrid": {
+          "title": "Uhr aus Uhren",
+          "body": "Füge eine Uhr hinzu und wähle „Uhr aus Uhren“. Jede Minute tanzen die Zeiger zur neuen Zeit."
+        },
+        "taskbar": {
+          "title": "Eine durchsichtige Taskleiste",
+          "body": "Einstellungen → Desktop & Widgets → Taskleiste. Wähle Klar, Unschärfe oder Acryl."
+        },
+        "peek": {
+          "title": "Peek, wie du willst",
+          "body": "Stelle Peek unter Einstellungen → Tastenkürzel auf Umschalten, um Layer mit einem Druck über deine Apps zu holen."
+        },
+        "more": {
+          "title": "Und weitere Fixes",
+          "body": "Pomodoro, Kalender, die Akzentfarbe und der Umrechner laufen jetzt besser."
+        },
+        "done": {
+          "title": "Das ist 1.13!",
+          "body": "Viel Spaß. Diese Hinweise findest du jederzeit unter Einstellungen → Info."
         }
       }
     }

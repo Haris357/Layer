@@ -278,6 +278,19 @@ export const showInFolder = (path: string) =>
 export const getWallpaperAccent = () =>
   invoke<string>('get_wallpaper_accent')
 
+// A small blurred copy of the wallpaper (JPEG data URL) for Liquid Glass.
+export const getWallpaperBlur = () =>
+  invoke<string>('get_wallpaper_blur')
+
+export const setPeekToggle = (enabled: boolean) =>
+  invoke<void>('set_peek_toggle', { enabled })
+
+// Translucent taskbar via TranslucentTB (src-tauri/src/taskbar.rs).
+export type TaskbarMode = 'off' | 'clear' | 'blur' | 'acrylic'
+export const taskbarStatus = () => invoke<{ installed: boolean; running: boolean }>('taskbar_status')
+export const taskbarInstall = () => invoke<void>('taskbar_install')
+export const taskbarApply = (mode: TaskbarMode) => invoke<void>('taskbar_apply', { mode })
+
 export const setHotcorner = (enabled: boolean) =>
   invoke<void>('set_hotcorner', { enabled })
 

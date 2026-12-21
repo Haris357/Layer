@@ -98,7 +98,9 @@
       "notch": "Notch",
       "sync": "Cloud Sync",
       "shortcuts": "Shortcuts",
-      "about": "About"
+      "about": "About",
+      "pointer": "Mouse pointer",
+      "desktop": "Desktop & widgets"
     },
     "general": {
       "snapToGrid": "Snap widgets to grid",
@@ -179,6 +181,69 @@
       "openFolder": "Open folder",
       "exportFailed": "Export failed",
       "exportDialogTitle": "Export canvas as image"
+    },
+    "desc": {
+      "general": "Language and how Layer starts.",
+      "appearance": "Theme, accent colour and size of Layer's interface.",
+      "pointer": "Give Windows a cleaner cursor. Hover a tile to try it.",
+      "desktop": "How widgets snap, the toolbar behaves and which screen Layer uses.",
+      "screensaver": "What your screens show when you step away.",
+      "shortcuts": "Keyboard shortcuts for Layer's main actions.",
+      "about": "Version, updates, and ways to reach us."
+    },
+    "groups": {
+      "startup": "Startup",
+      "layout": "Layout",
+      "toolbar": "Toolbar",
+      "displays": "Displays",
+      "danger": "Danger zone",
+      "behaviour": "Behaviour",
+      "updates": "Updates",
+      "links": "Links",
+      "taskbar": "Taskbar"
+    },
+    "hints": {
+      "startup": "Open Layer automatically when you sign in to Windows.",
+      "theme": "Light, dark, or follow Windows.",
+      "wallpaper": "Picks Layer's accent colour from your wallpaper.",
+      "snap": "Widgets line up neatly when you drag or resize them.",
+      "nub": "A small handle at the top of the screen to open the toolbar.",
+      "hotCorner": "Move the mouse into the top-left corner to switch spaces.",
+      "reset": "Removes every widget from “{{name}}”. This can't be undone."
+    },
+    "skins": {
+      "title": "Style",
+      "classic": {
+        "name": "Classic",
+        "desc": "Layer's original look"
+      },
+      "glass": {
+        "name": "Liquid Glass",
+        "desc": "Clear frosted glass"
+      }
+    },
+    "peek": {
+      "label": "Peek",
+      "hold": "Hold",
+      "toggle": "Toggle",
+      "holdHint": "Hold the keys to float Layer above your apps; let go to send it back.",
+      "toggleHint": "Press once to keep Layer above every app, press again to send it back to the desktop.",
+      "pinned": "Layer is pinned above your apps",
+      "unpinned": "Layer is back on the desktop"
+    },
+    "taskbar": {
+      "label": "Translucent taskbar",
+      "hint": "Makes the Windows taskbar see-through. Applies instantly.",
+      "needs": "Needs TranslucentTB, a free open-source helper. Layer can install it for you.",
+      "install": "Install TranslucentTB",
+      "installing": "Installing…",
+      "installFailed": "Couldn't install TranslucentTB. Check winget or install it from the Microsoft Store.",
+      "failed": "Couldn't change the taskbar. Is TranslucentTB running?",
+      "off": "Off",
+      "clear": "Clear",
+      "blur": "Blur",
+      "acrylic": "Acrylic",
+      "credit": "The taskbar effect is done by"
     }
   },
   "note": {
@@ -706,7 +771,50 @@
       "again": "Again! Again!",
       "wee": "Wheee!",
       "ouch": "Ouch!",
-      "held": "Hey, put me down!"
+      "held": "Hey, put me down!",
+      "vibe": "this one’s a bop 🎶",
+      "musicStop": "huh? where’d the music go?",
+      "cold": "brrr, {{temp}}° out there 🧣",
+      "snow": "snow! ❄️",
+      "rain": "good thing I brought an umbrella ☔",
+      "storm": "eep! ⛈️",
+      "hot": "it’s a hot one 😎",
+      "windy": "whoa, it’s windy! 🌬️",
+      "cpuHot": "phew… CPU at {{n}}% 🥵",
+      "gpuHot": "GPU at {{n}}°C, I could fry an egg 🍳",
+      "memFull": "so… crowded… RAM at {{n}}% 😵",
+      "diskFull": "storage is {{n}}% full 📦 time for a clean-up?",
+      "batteryLow": "battery at {{n}}%… feed me 🔌",
+      "plugged": "ahh, power! ⚡",
+      "taskDone": "nice one! ✅",
+      "allDone": "all done! you’re on fire, {{name}} 🏆",
+      "countdownDone": "it’s here! 🎉 {{label}}",
+      "eventSoon": "{{title}} in 10 minutes 👀",
+      "focus": "focus mode. I’ll be quiet 🤫",
+      "breakTime": "break time, {{name}}! stretch with me ☕",
+      "hour": "it’s {{h}} o’clock ⏰",
+      "lateNight": "it’s late, {{name}}… bed? 😴",
+      "petted": "hehe, that tickles 💗",
+      "friend": "oh hi, {{name}}! 👋",
+      "newYear": "happy new year, {{name}}! 🎆",
+      "christmas": "merry christmas, {{name}}! 🎄",
+      "dizzy": "whoa… the room is spinning 😵‍💫",
+      "loud": "too loud! 🔊",
+      "mute": "shh… 🤫",
+      "lightMode": "ah, so bright! 😎",
+      "darkMode": "ahh, cozy 🌙",
+      "camera": "oh, hi camera! 👋",
+      "newWidget": "ooh, something new! ✨",
+      "whoa": "whoa!",
+      "achoo": "achoo! 🤧",
+      "hic": "hic!",
+      "bored": "bored… play with me, {{name}}? 🥱",
+      "birthday": "happy birthday, {{name}}! 🎂",
+      "valentine": "happy valentine’s, {{name}} 💗",
+      "halloween": "happy halloween! 🎃",
+      "weekend": "it’s the weekend! 🎉",
+      "monday": "monday again… ☕",
+      "newDay": "a brand new day ✨"
     },
     "settings": {
       "name": "Pebble name",
@@ -717,7 +825,53 @@
       "age_other": "Together {{count}} days",
       "bedtime": "Learned your wind-down: ~{{h}}",
       "learning": "Still learning your routine…",
-      "glow": "Glow"
+      "glow": "Glow",
+      "gear": "Outfits & props",
+      "aware": "Reacts to your PC",
+      "birthday": "Birthday"
+    },
+    "try": {
+      "outfits": "Try an outfit",
+      "moments": "Try a moment",
+      "music": "Vibing to music",
+      "cold": "Cold day",
+      "snow": "Snow",
+      "rain": "Rain",
+      "hot": "Hot day",
+      "windy": "Windy",
+      "focus": "Focus session",
+      "glasses": "Reading",
+      "coffee": "Coffee",
+      "magnifier": "Searching",
+      "crayon": "Drawing",
+      "nightcap": "Late night",
+      "santa": "Santa hat",
+      "party": "Party hat",
+      "pumpkin": "Halloween",
+      "gpu": "Hot GPU",
+      "confetti": "Task done",
+      "trophy": "All done",
+      "pet": "Petting",
+      "dizzy": "Dizzy",
+      "spin": "New song",
+      "tint": "Copied a colour",
+      "sneeze": "Sneeze",
+      "hiccup": "Hiccups",
+      "lightning": "Lightning",
+      "snowflake": "Catch a snowflake",
+      "splash": "Puddle splash",
+      "loud": "Too loud",
+      "bolt": "Plugged in",
+      "egg": "GPU egg",
+      "boxes": "Storage full",
+      "paper": "Copied text",
+      "camera": "Copied image",
+      "wave": "Say hi",
+      "bang": "Notification",
+      "cake": "Birthday",
+      "loveRain": "Valentine’s",
+      "sparkles": "Sparkles",
+      "title": "Try animations"
     }
   },
   "converter": {
@@ -959,7 +1113,7 @@
       },
       "settings": {
         "title": "Settings",
-        "body": "Themes, language, startup, shortcuts and more. You can replay this tour anytime from Settings → About."
+        "body": "Themes, language, startup, shortcuts and more, all in the Layer Hub. You can replay this tour anytime from Settings → About."
       },
       "hotkey": {
         "title": "One key does it",
@@ -1125,7 +1279,8 @@
       "analog": "Analog",
       "digital": "Digital",
       "display": "Display",
-      "world": "World clock"
+      "world": "World clock",
+      "grid": "Clock of clocks"
     },
     "calendar": {
       "calendar": "Calendar",
@@ -1312,6 +1467,56 @@
         },
         "done": {
           "title": "That’s 1.12.1!",
+          "body": "Enjoy. You can find these notes again in Settings → About."
+        }
+      }
+    },
+    "v113": {
+      "headline": "Liquid Glass, livelier Pebbles and a cleaner Settings",
+      "notes": {
+        "glass": "Liquid Glass: frosted-glass widgets with your wallpaper blurred behind them. Settings → Appearance.",
+        "pebbles": "Pebbles react to your music, weather, CPU, todos and more, with new outfits and effects.",
+        "settings": "Settings now lives in the Layer Hub, with clear sections and a cleaner layout.",
+        "clockgrid": "Clock of clocks: a new Clock style made of 24 little clocks that spin into the time.",
+        "taskbar": "Translucent taskbar: Clear, Blur or Acrylic, through TranslucentTB. Settings → Desktop & widgets.",
+        "peek": "Peek can now toggle: press Ctrl+Shift+` once to keep Layer above your apps.",
+        "fixes": "Fixes: Pomodoro loop, Calendar pop-ups on multiple monitors, accent from slideshow wallpapers, Converter outages, no more scrollbars."
+      },
+      "tour": {
+        "intro": {
+          "title": "Welcome to Layer 1.13",
+          "body": "A quick look at what’s new. Under a minute."
+        },
+        "glass": {
+          "title": "Liquid Glass",
+          "body": "Turn it on in Settings → Appearance. Your widgets become frosted glass over your wallpaper."
+        },
+        "pebbles": {
+          "title": "Pebbles come alive",
+          "body": "Your pebble now reacts to music, weather, your PC and your day, with outfits to match."
+        },
+        "settings": {
+          "title": "Settings, in the Hub",
+          "body": "Open the Hub and pick Settings. Every option has its own section now."
+        },
+        "clockgrid": {
+          "title": "Clock of clocks",
+          "body": "Add a Clock and pick “Clock of clocks”. Every minute the hands dance into the new time."
+        },
+        "taskbar": {
+          "title": "A see-through taskbar",
+          "body": "Settings → Desktop & widgets → Taskbar. Choose Clear, Blur or Acrylic."
+        },
+        "peek": {
+          "title": "Peek, your way",
+          "body": "Set Peek to Toggle in Settings → Shortcuts to pin Layer above your apps with one press."
+        },
+        "more": {
+          "title": "And more fixes",
+          "body": "Pomodoro, Calendar, the accent colour and the Converter all behave better."
+        },
+        "done": {
+          "title": "That’s 1.13!",
           "body": "Enjoy. You can find these notes again in Settings → About."
         }
       }
